@@ -7,23 +7,19 @@ export type ResumenEquipo = {
 };
 
 export const resumirEquipo = (heroes: Heroe[]): ResumenEquipo => {
-  const resumen = heroes.reduce<ResumenEquipo>(
-    (acumulado, heroe) => {
-      acumulado.coste += heroe.coste;
-      acumulado.potencia += heroe.fuerza + heroe.inteligencia + heroe.velocidad;
+  const coste = heroes.reduce((total, heroe) => total + heroe.coste, 0);
 
-      if (!acumulado.roles.includes(heroe.rol)) {
-        acumulado.roles.push(heroe.rol);
-      }
-
-      return acumulado;
-    },
-    { coste: 0, potencia: 0, roles: [] }
+  const sumaPotencia = heroes.reduce(
+    (total, heroe) =>
+      total + heroe.fuerza + heroe.inteligencia + heroe.velocidad,
+    0
   );
 
-  if (heroes.length > 0) {
-    resumen.potencia = Math.round(resumen.potencia / heroes.length);
-  }
+  const roles = [...new Set(heroes.map(heroe => heroe.rol))];
 
-  return resumen;
+  return {
+    coste,
+    potencia: Math.round(sumaPotencia / 3),
+    roles
+  };
 };
