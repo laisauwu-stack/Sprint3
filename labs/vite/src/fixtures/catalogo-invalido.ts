@@ -1,5 +1,3 @@
-import type { Heroe } from "../../../../packages/dominio/tipos";
-
 const heroeConCosteIncorrecto = {
   id: 999,
   nombre: "Héroe de prueba inválido",
@@ -11,5 +9,5 @@ const heroeConCosteIncorrecto = {
 };
 
 export const catalogoInvalido: unknown = {
-  heroes: [heroeConCosteIncorrecto as unknown as Heroe]
+  heroes: [heroeConCosteIncorrecto]
 };
