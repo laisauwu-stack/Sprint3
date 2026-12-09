@@ -1,11 +1,11 @@
 import type { Heroe } from "./tipos";
 
 export const filtrarHeroes = (heroes: Heroe[], busqueda: string): Heroe[] => {
-  const termino = busqueda.trim().toLocaleLowerCase("es");
+  const termino = busqueda.trim().toLocaleLowerCase();
 
   if (termino === "") return heroes;
 
   return heroes.filter(heroe =>
-    heroe.nombre.toLocaleLowerCase("es").includes(termino)
+    heroe.nombre.trim().toLocaleLowerCase().includes(termino)
   );
 };
