@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { esObjeto, type EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo } from "../../../packages/dominio/esquemas";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { catalogoInvalido } from "./fixtures/catalogo-invalido";
 
@@ -14,6 +15,7 @@ function obtenerMensajeError(error: unknown): string {
 export function App() {
   const [estado, setEstado] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
+  const [busqueda, setBusqueda] = useState("");
   const [intento, setIntento] = useState(0);
 
   useEffect(() => {
@@ -51,6 +53,10 @@ export function App() {
     }
   };
 
+  const heroesFiltrados = estado.estado === "listo"
+    ? filtrarHeroes(estado.datos, busqueda)
+    : [];
+
   return (
     <main>
       <header>
@@ -70,17 +76,29 @@ export function App() {
 
       {estado.estado === "listo" && (
         <>
-          <h2>{estado.datos.length} héroes disponibles</h2>
+          <h2>{heroesFiltrados.length} héroes encontrados</h2>
+          <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
+          <input
+            id="buscar-heroe"
+            type="search"
+            value={busqueda}
+            onChange={evento => setBusqueda(evento.target.value)}
+            placeholder="Ej. BRUMA"
+          />
           {heroeSeleccionado && (
             <p role="status">
               Héroe seleccionado: <strong>{heroeSeleccionado.nombre}</strong>
             </p>
           )}
-          <div className="catalogo">
-            {estado.datos.map(heroe => (
-              <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={setHeroeSeleccionado} />
-            ))}
-          </div>
+          {heroesFiltrados.length > 0 ? (
+            <div className="catalogo">
+              {heroesFiltrados.map(heroe => (
+                <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={setHeroeSeleccionado} />
+              ))}
+            </div>
+          ) : (
+            <p role="status">No se encontraron héroes con ese nombre.</p>
+          )}
         </>
       )}
 
