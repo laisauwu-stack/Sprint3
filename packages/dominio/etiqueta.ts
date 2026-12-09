@@ -1,10 +1,14 @@
 import type { Mision } from "./tipos";
 
-export const etiquetaMision = (mision?: Partial<Mision> | null): string => {
-  const { nombre = "Sin misión", presupuesto = 100 } = mision ?? {};
-  const nombreVisible = mision?.nombre ?? nombre;
+export type EtiquetaMision = Pick<Mision, "nombre" | "presupuesto">;
 
-  return `${nombreVisible} / ${presupuesto}`;
+export const etiquetaMision = (mision?: Partial<Mision> | null): EtiquetaMision => {
+  const {
+    nombre = mision?.nombre ?? "Sin misión",
+    presupuesto = mision?.presupuesto ?? 100
+  } = mision ?? {};
+
+  return { nombre, presupuesto };
 };
 
 export default etiquetaMision;
