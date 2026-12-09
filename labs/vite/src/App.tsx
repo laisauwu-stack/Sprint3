@@ -1,74 +1,40 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { esObjeto, type EstadoCarga } from "../../../packages/dominio/estado";
-import { validarCatalogo } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { calcularPuntuacion, cargarJson } from "../../../packages/dominio/cargar";
+import { calcularPuntuacion } from "../../../packages/dominio/cargar";
 import type { EtiquetaMision } from "../../../packages/dominio/etiqueta";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { catalogoInvalido } from "./fixtures/catalogo-invalido";
-
-function obtenerMensajeError(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  if (esObjeto(error) && typeof error.message === "string") return error.message;
-  return "Ocurrió un error inesperado";
-}
+import { useCatalogo } from "./useCatalogo";
+import { useEquipo } from "./EquipoContext";
 
 export function App() {
-  const [estado, setEstado] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
-  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
+  const { estado, reintentar, cancelar, validarDatos } = useCatalogo();
+  const { equipo, reclutar, retirar, vaciar } = useEquipo();
   const [busqueda, setBusqueda] = useState("");
-  const [intento, setIntento] = useState(0);
   const [etiquetaVisible, setEtiquetaVisible] = useState<EtiquetaMision | null>(null);
-  const controllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
-    controllerRef.current = controller;
+    let activo = true;
 
-    const cargarCatalogo = async () => {
-      setEstado({ estado: "cargando" });
+    import("../../../packages/dominio/etiqueta").then(moduloEtiqueta => {
+      if (activo) setEtiquetaVisible(moduloEtiqueta.etiquetaMision(null));
+    });
 
-      try {
-        const baseUrl = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
-        const [datos, moduloEtiqueta] = await Promise.all([
-          cargarJson<unknown>(baseUrl + "/catalogo", controller.signal),
-          import("../../../packages/dominio/etiqueta")
-        ]);
-        const heroes = validarCatalogo(datos);
-
-        setEtiquetaVisible(moduloEtiqueta.etiquetaMision(null));
-        setEstado({ estado: "listo", datos: heroes });
-      } catch (error: unknown) {
-        if (controller.signal.aborted) return;
-        setEstado({ estado: "error", mensaje: obtenerMensajeError(error) });
-      }
-    };
-
-    void cargarCatalogo();
     return () => {
-      controller.abort();
-      if (controllerRef.current === controller) controllerRef.current = null;
+      activo = false;
     };
-  }, [intento]);
+  }, []);
 
   const probarFixtureInvalido = () => {
-    try {
-      const heroes = validarCatalogo(catalogoInvalido);
-      setEstado({ estado: "listo", datos: heroes });
-    } catch (error: unknown) {
-      setEstado({ estado: "error", mensaje: obtenerMensajeError(error) });
-    }
-  };
-
-  const cancelarCarga = () => {
-    controllerRef.current?.abort();
-    setEstado({ estado: "error", mensaje: "La petición fue cancelada. Puedes reintentar la carga." });
+    validarDatos(catalogoInvalido);
   };
 
   const heroesFiltrados = estado.estado === "listo"
     ? filtrarHeroes(estado.datos, busqueda)
     : [];
+
+  const ultimoReclutado: Heroe | undefined = equipo[equipo.length - 1];
 
   return (
     <main>
@@ -81,14 +47,14 @@ export function App() {
       {estado.estado === "cargando" && (
         <div>
           <p role="status">Buscando héroes…</p>
-          <button onClick={cancelarCarga}>Cancelar petición</button>
+          <button onClick={cancelar}>Cancelar petición</button>
         </div>
       )}
 
       {estado.estado === "error" && (
         <div role="alert">
           <p>{estado.mensaje}</p>
-          <button onClick={() => setIntento(numero => numero + 1)}>Reintentar catálogo real</button>
+          <button onClick={reintentar}>Reintentar catálogo real</button>
         </div>
       )}
 
@@ -103,18 +69,18 @@ export function App() {
             onChange={evento => setBusqueda(evento.target.value)}
             placeholder="Ej. BRUMA"
           />
-          {heroeSeleccionado && (
+          {ultimoReclutado && (
             <section aria-label="Puntuación del héroe seleccionado">
               <p role="status">
-                Héroe seleccionado: <strong>{heroeSeleccionado.nombre}</strong>
+                Último héroe reclutado: <strong>{ultimoReclutado.nombre}</strong>
               </p>
-              <p>Puntuación: {calcularPuntuacion(heroeSeleccionado)}</p>
+              <p>Puntuación: {calcularPuntuacion(ultimoReclutado)}</p>
             </section>
           )}
           {heroesFiltrados.length > 0 ? (
             <div className="catalogo">
               {heroesFiltrados.map(heroe => (
-                <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={setHeroeSeleccionado} />
+                <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={reclutar} />
               ))}
             </div>
           ) : (
@@ -122,6 +88,25 @@ export function App() {
           )}
         </>
       )}
+
+      <section aria-label="Equipo reclutado">
+        <h2>Mi equipo ({equipo.length})</h2>
+        {equipo.length > 0 ? (
+          <>
+            <ul>
+              {equipo.map(heroe => (
+                <li key={heroe.id}>
+                  {heroe.nombre} — {heroe.rol}
+                  <button type="button" onClick={() => retirar(heroe.id)}>Retirar</button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={vaciar}>Vaciar equipo</button>
+          </>
+        ) : (
+          <p>Aún no has reclutado héroes.</p>
+        )}
+      </section>
 
       <section aria-label="Etiqueta de misión">
         <h2>Prueba de módulos ES y carga dinámica</h2>
