@@ -3,6 +3,7 @@ import type { Heroe } from "../../../packages/dominio/tipos";
 import { esObjeto, type EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import type { EtiquetaMision } from "../../../packages/dominio/etiqueta";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { catalogoInvalido } from "./fixtures/catalogo-invalido";
 
@@ -17,7 +18,7 @@ export function App() {
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [intento, setIntento] = useState(0);
-  const [etiquetaVisible, setEtiquetaVisible] = useState<string | null>(null);
+  const [etiquetaVisible, setEtiquetaVisible] = useState<EtiquetaMision | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -111,7 +112,9 @@ export function App() {
       <section aria-label="Etiqueta de misión">
         <h2>Prueba de módulos ES y carga dinámica</h2>
         <button onClick={() => void cargarEtiquetaMision()}>Cargar etiqueta de misión</button>
-        {etiquetaVisible !== null && <p role="status">{etiquetaVisible}</p>}
+        {etiquetaVisible !== null && (
+          <pre role="status">{JSON.stringify(etiquetaVisible)}</pre>
+        )}
       </section>
 
       <section aria-label="Prueba de validación">
