@@ -6,7 +6,7 @@ export const calcularPuntuacion = (
   return heroe.fuerza + heroe.inteligencia + heroe.velocidad;
 };
 
-export const cargarJson = async <T>(
+export const cargarJSON = async <T>(
   url: string,
   signal?: AbortSignal
 ): Promise<T> => {
@@ -19,10 +19,12 @@ export const cargarJson = async <T>(
   return await respuesta.json() as T;
 };
 
+export const cargarJson = cargarJSON;
+
 export const cargarEnParalelo = async <T extends readonly unknown[]>(
   ...peticiones: { [K in keyof T]: Promise<T[K]> }
 ): Promise<T> => {
   return await Promise.all(peticiones) as T;
 };
 
-export default cargarJson;
+export default cargarJSON;
