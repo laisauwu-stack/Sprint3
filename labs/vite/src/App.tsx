@@ -17,6 +17,7 @@ export function App() {
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [intento, setIntento] = useState(0);
+  const [etiquetaVisible, setEtiquetaVisible] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,6 +52,11 @@ export function App() {
     } catch (error: unknown) {
       setEstado({ estado: "error", mensaje: obtenerMensajeError(error) });
     }
+  };
+
+  const cargarEtiquetaMision = async () => {
+    const modulo = await import("../../../packages/dominio/etiqueta");
+    setEtiquetaVisible(modulo.etiquetaMision(null));
   };
 
   const heroesFiltrados = estado.estado === "listo"
@@ -101,6 +107,12 @@ export function App() {
           )}
         </>
       )}
+
+      <section aria-label="Etiqueta de misión">
+        <h2>Prueba de módulos ES y carga dinámica</h2>
+        <button onClick={() => void cargarEtiquetaMision()}>Cargar etiqueta de misión</button>
+        {etiquetaVisible !== null && <p role="status">{etiquetaVisible}</p>}
+      </section>
 
       <section aria-label="Prueba de validación">
         <h2>Prueba de TypeScript y Zod</h2>
