@@ -195,19 +195,3 @@
   color: var(--color-texto-peligro);
   font-size: var(--texto-xs);
 }
-@media (max-width: 760px) {
-  .pie-campana {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding: 2rem 5%;
-  }
-  .pie-campana-imagen {
-    min-height: 230px;
-  }
-  .pie-campana-contenido h2 {
-    max-width: 12ch;
-  }
-  .pie-campana-marca {
-    bottom: .6rem;
-  }
-}
