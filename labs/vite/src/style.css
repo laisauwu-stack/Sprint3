@@ -20,3 +20,34 @@
 @keyframes aparecer-modal{from{opacity:0}to{opacity:1}}
 @media(max-width:620px){.modal-mision-fondo{padding:8px}.modal-mision{max-height:96vh;border-radius:8px}.modal-objetivo{grid-template-columns:1fr;gap:8px}.modal-metricas{gap:10px}.modal-metricas strong{font-size:25px}.modal-roles{align-items:flex-start;flex-direction:column}.modal-pasos{flex-direction:column}.modal-pie{align-items:stretch;flex-direction:column}.modal-pie button{justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.modal-mision-fondo{animation:none}}
+
+
+/* Preparación interactiva del escuadrón */
+.texto-formacion{font-size:9px;line-height:1.5;color:#8fa398;margin:0 0 10px}
+.puestos-escuadron{display:grid;gap:7px}
+.puesto-escuadron{min-width:0;min-height:58px;width:100%;display:flex;align-items:center;gap:9px;padding:7px 8px;border:1px solid #334b40;border-radius:4px;background:#192e28;color:#e5ece2;text-align:left}
+.puesto-escuadron.ocupado{background:#20382f;border-color:#526c58}
+.puesto-escuadron.vacante{border-style:dashed;background:#10231f;color:#a5b5a9;cursor:pointer}
+.puesto-escuadron.vacante:hover{border-color:var(--lima);background:#1a332a}
+.numero-puesto{font-size:8px;color:#82988a;letter-spacing:.08em}
+.puesto-escuadron img,.avatar-puesto{width:36px;height:42px;flex:0 0 36px;object-fit:cover;object-position:top center;border-radius:3px;background:#30463b}
+.avatar-puesto{display:grid;place-items:center;font:600 17px "Space Grotesk",sans-serif;color:var(--lima)}
+.puesto-escuadron>div,.puesto-escuadron.vacante>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.puesto-escuadron strong{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.puesto-escuadron small{font-size:8px;color:#9bad9f}
+.puesto-escuadron>button{border:0;background:none;color:#d1dfd1;font-size:18px;padding:5px}
+.mas-puesto{width:28px;height:28px;display:grid;place-items:center;border:1px solid #62796b;border-radius:50%;color:var(--lima);font-size:15px}
+.lista-requisitos{display:grid;gap:6px;margin:12px 0;padding:11px;background:#10231f;border:1px solid #2c4439;border-radius:4px}
+.lista-requisitos p{display:flex;align-items:center;gap:8px;margin:0;font-size:8px;color:#a2b1a5}
+.lista-requisitos p>span{width:14px;color:#d4b879;font-size:11px}
+.lista-requisitos p.requisito-cumplido{color:#d4f2a7}
+.lista-requisitos p.requisito-cumplido>span{color:var(--lima)}
+.acciones-formacion{display:grid;gap:8px;margin-top:9px}
+.acciones-formacion .boton-vaciar{margin:0;justify-self:end}
+.acciones-formacion .boton-formar{margin:0}
+.escuadron-listo{display:grid;gap:6px;padding:12px;margin-top:12px;border:1px solid #7b9d59;background:#263d2b;border-radius:4px}
+.escuadron-listo strong{font:600 12px "Space Grotesk",sans-serif;color:#d7f2a8}
+.escuadron-listo span{font-size:9px;color:#e1eadb;line-height:1.5}
+.escuadron-listo small{font-size:8px;color:#b7cba9}
+.escuadron-listo button{justify-self:start;margin-top:3px;border:0;background:none;color:var(--lima);font-size:8px;text-decoration:underline}
+@media(max-width:720px){.puesto-escuadron{min-height:62px}}

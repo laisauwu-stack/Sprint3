@@ -64,6 +64,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
   const [orden, setOrden] = useState("nombre");
   const [soloPresupuesto, setSoloPresupuesto] = useState(true);
   const [aviso, setAviso] = useState("");
+  const [escuadronConfirmado, setEscuadronConfirmado] = useState(false);
 
   const heroesFiltrados = useMemo(() => {
     let resultado = filtrarHeroes(heroes, busqueda);
@@ -84,10 +85,32 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
     if (equipo.length >= 4) { setAviso("La formación admite máximo cuatro agentes."); return; }
     if (coste + heroe.coste > mision.presupuesto) { setAviso("Este agente supera el presupuesto disponible."); return; }
     reclutar(heroe);
+    setEscuadronConfirmado(false);
     setAviso("");
   };
 
   const probarFixtureInvalido = () => validarDatos(catalogoInvalido);
+  const retirarAgente = (id: number) => {
+    retirar(id);
+    setEscuadronConfirmado(false);
+  };
+  const vaciarEscuadron = () => {
+    vaciar();
+    setEscuadronConfirmado(false);
+    setAviso("");
+  };
+  const enfocarArsenal = () => {
+    document.getElementById("catalogo-agentes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector<HTMLButtonElement>(".boton-reclutar-unidad:not(:disabled)")?.focus({ preventScroll: true });
+  };
+  const confirmarEscuadron = () => {
+    if (!formacionValida) {
+      setAviso("Aún faltan requisitos para confirmar esta formación.");
+      return;
+    }
+    setAviso("");
+    setEscuadronConfirmado(true);
+  };
 
   return (
     <main className="vista-arsenal" id="arsenal">
@@ -103,7 +126,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
       {error ? <div className="error-catalogo" role="alert"><p>No se pudo cargar el arsenal: {error}</p><button type="button" onClick={reintentar}>Reintentar catálogo</button></div> : null}
       {!cargando && !error ? (
         <div className="distribucion-arsenal">
-          <section className="zona-heroes" aria-label="Héroes disponibles">
+          <section className="zona-heroes" id="catalogo-agentes" aria-label="Héroes disponibles">
             <div className="controles-catalogo">
               <label className="campo-busqueda">Buscar agente<input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} placeholder="Buscar por nombre o poder…" /></label>
               <label className="campo-orden">Ordenar por<select value={orden} onChange={evento => setOrden(evento.target.value)}><option value="nombre">Nombre A–Z</option><option value="coste">Menor coste</option></select></label>
@@ -111,7 +134,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
             <div className="filtros-rol" aria-label="Filtrar por rol">{roles.map(rol => <button key={rol} type="button" className={rolActivo === rol ? "filtro-activo" : ""} aria-pressed={rolActivo === rol} onClick={() => setRolActivo(rol)}>{rol}</button>)}<label><input type="checkbox" checked={soloPresupuesto} onChange={evento => setSoloPresupuesto(evento.target.checked)} /> Dentro del presupuesto</label></div>
             {ultimoReclutado ? <p className="ultimo-reclutado" role="status">Último agente reclutado: <strong>{ultimoReclutado.nombre}</strong> · {calcularPuntuacion(ultimoReclutado)} puntos</p> : null}
             <p className="resultado-catalogo">{heroesFiltrados.length} agentes disponibles</p>
-            {heroesFiltrados.length ? <div className="catalogo">{heroesFiltrados.map(heroe => <div className="tarjeta-contenedor" key={heroe.id}><TarjetaConEstadisticas heroe={heroe} seleccionado={equipo.some(integrante => integrante.id === heroe.id)} /><div className="acciones-tarjeta">{equipo.some(integrante => integrante.id === heroe.id) ? <button type="button" className="boton-reclutado" disabled>En el equipo</button> : <button type="button" onClick={() => intentarReclutar(heroe)}>+ Reclutar unidad</button>}</div></div>)}</div> : <p className="mensaje-estado" role="status">No hay agentes que coincidan con esos filtros.</p>}
+            {heroesFiltrados.length ? <div className="catalogo">{heroesFiltrados.map(heroe => <div className="tarjeta-contenedor" key={heroe.id}><TarjetaConEstadisticas heroe={heroe} seleccionado={equipo.some(integrante => integrante.id === heroe.id)} /><div className="acciones-tarjeta">{equipo.some(integrante => integrante.id === heroe.id) ? <button type="button" className="boton-reclutado" disabled>En el equipo</button> : <button type="button" className="boton-reclutar-unidad" onClick={() => intentarReclutar(heroe)}>+ Reclutar unidad</button>}</div></div>)}</div> : <p className="mensaje-estado" role="status">No hay agentes que coincidan con esos filtros.</p>}
             <details className="prueba-tecnica"><summary>Prueba de validación del catálogo</summary><p>Comprueba que el esquema rechaza un coste con formato incorrecto.</p><button type="button" onClick={probarFixtureInvalido}>Probar fixture inválido</button></details>
           </section>
           <aside className="panel-mision" aria-label="Planificador de misión">
@@ -120,15 +143,44 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
             <button className="enlace-requisitos" type="button" onClick={() => document.getElementById("requisitos-mision")?.scrollIntoView({ behavior: "smooth", block: "center" })}>Ver requisitos de esta misión ↗</button>
             <div className="resumen-mision"><span>2–4 héroes</span><span>Máx. {mision.presupuesto} cr.</span><span>Mín. {mision.potencia} pts.</span><p>Roles: {mision.roles.join(" + ")}</p></div>
             <div className="datos-operacion"><div><span>Riesgo</span><strong>{mision.riesgo}</strong></div><div><span>Potencia actual</span><strong>{potencia} pts.</strong></div></div>
-            <section className="formacion-equipo" id="requisitos-mision"><div className="titulo-formacion"><h3>Tu formación</h3><span>{equipo.length.toString().padStart(2, "0")} / 04</span></div>
-              {equipo.length ? equipo.map(heroe => <div className="integrante" key={heroe.id}><span className="punto-integrante">✓</span><div><strong>{heroe.nombre}</strong><small>{heroe.rol} · {heroe.coste} créditos</small></div><button type="button" aria-label={"Retirar a " + heroe.nombre} onClick={() => retirar(heroe.id)}>×</button></div>) : <p className="puesto-vacio">Tu escuadrón empieza aquí. Recluta agentes del arsenal.</p>}
-              {Array.from({ length: Math.max(0, 4 - equipo.length) }).map((_, indice) => <div className="puesto-vacio-linea" key={indice}><span>＋</span> Recluta un agente</div>)}
+            <section className="formacion-equipo" id="requisitos-mision">
+              <div className="titulo-formacion"><h3>Preparación del escuadrón</h3><span>{equipo.length.toString().padStart(2, "0")} / 04</span></div>
+              <p className="texto-formacion">Selecciona hasta cuatro agentes. Puedes retirarlos o sustituirlos antes de confirmar.</p>
+              <div className="puestos-escuadron">
+                {Array.from({ length: 4 }, (_, indice) => {
+                  const heroe = equipo[indice];
+                  return heroe ? (
+                    <div className="puesto-escuadron ocupado" key={indice}>
+                      <span className="numero-puesto">{String(indice + 1).padStart(2, "0")}</span>
+                      {heroe.arte?.retrato ? <img src={heroe.arte.retrato} alt="" /> : <span className="avatar-puesto">{heroe.nombre.slice(0, 1)}</span>}
+                      <div><strong>{heroe.nombre}</strong><small>{heroe.rol} · {heroe.coste} cr.</small></div>
+                      <button type="button" aria-label={"Retirar a " + heroe.nombre} onClick={() => retirarAgente(heroe.id)}>×</button>
+                    </div>
+                  ) : (
+                    <button type="button" className="puesto-escuadron vacante" key={indice} onClick={enfocarArsenal}>
+                      <span className="numero-puesto">{String(indice + 1).padStart(2, "0")}</span><span className="mas-puesto">＋</span><span><strong>Recluta un agente</strong><small>Elegir del arsenal</small></span>
+                    </button>
+                  );
+                })}
+              </div>
             </section>
-            <div className="medidores-equipo"><div><span>Presupuesto</span><strong>{coste} / {mision.presupuesto}</strong><i><b style={{ width: Math.min(100, coste / mision.presupuesto * 100) + "%" }} /></i></div><div><span>Potencia</span><strong>{potencia} / {mision.potencia}</strong><i><b className={potencia >= mision.potencia ? "medidor-ok" : ""} style={{ width: Math.min(100, potencia / mision.potencia * 100) + "%" }} /></i></div></div>
+            <div className="medidores-equipo">
+              <div><span>Presupuesto disponible</span><strong>{coste} / {mision.presupuesto} cr.</strong><i><b className={coste <= mision.presupuesto ? "medidor-ok" : ""} style={{ width: Math.min(100, coste / mision.presupuesto * 100) + "%" }} /></i></div>
+              <div><span>Potencia del escuadrón</span><strong>{potencia} / {mision.potencia} pts.</strong><i><b className={potencia >= mision.potencia ? "medidor-ok" : ""} style={{ width: Math.min(100, potencia / mision.potencia * 100) + "%" }} /></i></div>
+            </div>
+            <div className="lista-requisitos">
+              <p className={equipo.length >= 2 && equipo.length <= 4 ? "requisito-cumplido" : ""}><span>{equipo.length >= 2 && equipo.length <= 4 ? "✓" : "○"}</span> Entre 2 y 4 agentes</p>
+              <p className={coste <= mision.presupuesto ? "requisito-cumplido" : ""}><span>{coste <= mision.presupuesto ? "✓" : "○"}</span> Dentro del presupuesto</p>
+              <p className={potencia >= mision.potencia ? "requisito-cumplido" : ""}><span>{potencia >= mision.potencia ? "✓" : "○"}</span> Potencia mínima alcanzada</p>
+              <p className={tieneRoles ? "requisito-cumplido" : ""}><span>{tieneRoles ? "✓" : "○"}</span> Roles: {mision.roles.join(" + ")}</p>
+            </div>
             {aviso ? <p className="aviso-equipo" role="alert">{aviso}</p> : null}
-            <p className={"validacion-equipo " + (formacionValida ? "validacion-ok" : "")} role="status">{formacionValida ? "Formación lista para la misión." : "Completa los integrantes, presupuesto, potencia y roles requeridos."}</p>
-            <button type="button" className="boton-vaciar" onClick={vaciar} disabled={!equipo.length}>Vaciar formación</button>
-            <button type="button" className="boton-formar" disabled={!formacionValida} onClick={() => setAviso("¡Formación validada! Ya puedes continuar con la asignación desde el flujo de equipos.")}>Formar equipo para esta misión ↗</button>
+            {escuadronConfirmado ? (
+              <div className="escuadron-listo" role="status"><strong>✓ Escuadrón confirmado</strong><span>{equipo.map(heroe => heroe.nombre).join(" · ")}</span><small>La formación cumple los requisitos de {mision.nombre}.</small><button type="button" onClick={() => setEscuadronConfirmado(false)}>Editar formación</button></div>
+            ) : (
+              <p className={"validacion-equipo " + (formacionValida ? "validacion-ok" : "")} role="status">{formacionValida ? "Todos los requisitos están cumplidos. Puedes confirmar tu escuadrón." : "Completa los requisitos para confirmar tu escuadrón."}</p>
+            )}
+            <div className="acciones-formacion"><button type="button" className="boton-vaciar" onClick={vaciarEscuadron} disabled={!equipo.length}>Vaciar formación</button><button type="button" className="boton-formar" disabled={!formacionValida || escuadronConfirmado} onClick={confirmarEscuadron}>{escuadronConfirmado ? "Escuadrón preparado ✓" : "Confirmar escuadrón ↗"}</button></div>
           </aside>
         </div>
       ) : null}
