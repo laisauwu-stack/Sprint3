@@ -204,3 +204,10 @@ Archivo y símbolo:
 Prueba o captura:
 Qué aprendí:
 Pendiente:
+
+## Módulo 4 · Escalas de texto, espacio y movimiento
+
+Archivo y símbolo: `packages/estilos/escalas.css`; tokens de tipografía, títulos fluidos, espaciado, radios, sombras, anchos y movimiento.
+Prueba o captura: comprobación del navegador completada por el usuario con casos controlados.
+Qué aprendí: centralizar las escalas de diseño permite reutilizar medidas consistentes y ajustar tipografía, espacios, profundidad y transiciones desde variables CSS.
+Pendiente: integrar las escalas en los componentes y verificar esa integración cuando corresponda.
