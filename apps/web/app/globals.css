@@ -1,0 +1,9 @@
+@import "../../../packages/estilos/primitivos.css";
+@import "../../../packages/estilos/escalas.css";
+@import "../../../packages/estilos/semanticos.css";
+@import "../../../packages/estilos/base.css";
+
+:root {
+  --nexo-fuente-texto: var(--fuente-dm-sans), system-ui, sans-serif;
+  --nexo-fuente-titulo: var(--fuente-space-grotesk), system-ui, sans-serif;
+}
