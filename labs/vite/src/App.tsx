@@ -41,11 +41,11 @@ type CatalogoProps = {
   onVolver: () => void;
 };
 
-function TarjetaConEstadisticas({ heroe, seleccionado }: { heroe: Heroe; seleccionado: boolean }) {
+function TarjetaConEstadisticas({ heroe, seleccionado, onVerDetalle }: { heroe: Heroe; seleccionado: boolean; onVerDetalle: (heroe: Heroe) => void }) {
   const puntuacion = calcularPuntuacion(heroe);
   return (
     <div className={"tarjeta-arsenal " + (seleccionado ? "esta-seleccionada" : "")}>
-      <TarjetaHeroe heroe={heroe} onReclutar={() => {}} />
+      <TarjetaHeroe heroe={heroe} onReclutar={() => {}} /><button type="button" className="abrir-expediente-heroe" onClick={() => onVerDetalle(heroe)} aria-label={"Ver expediente de " + heroe.nombre} />
       <div className="estadisticas-heroe">
         <div className="estadistica-linea"><span>Fuerza</span><strong>{heroe.fuerza}</strong><i style={{ width: Math.min(100, heroe.fuerza) + "%" }} /></div>
         <div className="estadistica-linea"><span>Inteligencia</span><strong>{heroe.inteligencia}</strong><i style={{ width: Math.min(100, heroe.inteligencia) + "%" }} /></div>
@@ -65,6 +65,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
   const [soloPresupuesto, setSoloPresupuesto] = useState(true);
   const [aviso, setAviso] = useState("");
   const [escuadronConfirmado, setEscuadronConfirmado] = useState(false);
+  const [heroeDetalle, setHeroeDetalle] = useState<Heroe | null>(null);
 
   const heroesFiltrados = useMemo(() => {
     let resultado = filtrarHeroes(heroes, busqueda);
@@ -79,6 +80,15 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
   const tieneRoles = mision.roles.every(rol => rolesEquipo.includes(normalizar(rol)));
   const formacionValida = equipo.length >= 2 && equipo.length <= 4 && coste <= mision.presupuesto && potencia >= mision.potencia && tieneRoles;
   const ultimoReclutado = equipo[equipo.length - 1];
+  const heroeEnEquipo = heroeDetalle ? equipo.some(integrante => integrante.id === heroeDetalle.id) : false;
+
+  useEffect(() => {
+    if (!heroeDetalle) return;
+    const cerrarConEscape = (evento: KeyboardEvent) => { if (evento.key === "Escape") setHeroeDetalle(null); };
+    document.addEventListener("keydown", cerrarConEscape);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", cerrarConEscape); document.body.style.overflow = ""; };
+  }, [heroeDetalle]);
 
   const intentarReclutar = (heroe: Heroe) => {
     if (equipo.some(integrante => integrante.id === heroe.id)) return;
@@ -165,7 +175,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
             <div className="filtros-rol" aria-label="Filtrar por rol">{roles.map(rol => <button key={rol} type="button" className={rolActivo === rol ? "filtro-activo" : ""} aria-pressed={rolActivo === rol} onClick={() => setRolActivo(rol)}>{rol}</button>)}<label><input type="checkbox" checked={soloPresupuesto} onChange={evento => setSoloPresupuesto(evento.target.checked)} /> Dentro del presupuesto</label></div>
             {ultimoReclutado ? <p className="ultimo-reclutado" role="status">Último agente reclutado: <strong>{ultimoReclutado.nombre}</strong> · {calcularPuntuacion(ultimoReclutado)} puntos</p> : null}
             <p className="resultado-catalogo">{heroesFiltrados.length} agentes disponibles</p>
-            {heroesFiltrados.length ? <div className="catalogo">{heroesFiltrados.map(heroe => <div className="tarjeta-contenedor" key={heroe.id}><TarjetaConEstadisticas heroe={heroe} seleccionado={equipo.some(integrante => integrante.id === heroe.id)} /><div className="acciones-tarjeta">{equipo.some(integrante => integrante.id === heroe.id) ? <button type="button" className="boton-reclutado" disabled>En el equipo</button> : <button type="button" className="boton-reclutar-unidad" onClick={() => intentarReclutar(heroe)}>+ Reclutar unidad</button>}</div></div>)}</div> : <p className="mensaje-estado" role="status">No hay agentes que coincidan con esos filtros.</p>}
+            {heroesFiltrados.length ? <div className="catalogo">{heroesFiltrados.map(heroe => <div className="tarjeta-contenedor" key={heroe.id}><TarjetaConEstadisticas heroe={heroe} seleccionado={equipo.some(integrante => integrante.id === heroe.id)} onVerDetalle={setHeroeDetalle} /><div className="acciones-tarjeta">{equipo.some(integrante => integrante.id === heroe.id) ? <button type="button" className="boton-reclutado" disabled>En el equipo</button> : <button type="button" className="boton-reclutar-unidad" onClick={() => intentarReclutar(heroe)}>+ Reclutar unidad</button>}</div></div>)}</div> : <p className="mensaje-estado" role="status">No hay agentes que coincidan con esos filtros.</p>}
             <details className="prueba-tecnica"><summary>Prueba de validación del catálogo</summary><p>Comprueba que el esquema rechaza un coste con formato incorrecto.</p><button type="button" onClick={probarFixtureInvalido}>Probar fixture inválido</button></details>
           </section>
           <aside className="panel-mision" aria-label="Planificador de misión">
@@ -213,6 +223,30 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
             )}
             <div className="acciones-formacion"><button type="button" className="boton-vaciar" onClick={vaciarEscuadron} disabled={!equipo.length}>Vaciar formación</button><button type="button" className="boton-formar" disabled={!formacionValida || escuadronConfirmado} onClick={confirmarEscuadron}>{escuadronConfirmado ? "Escuadrón preparado ✓" : "Confirmar escuadrón ↗"}</button></div>
           </aside>
+        </div>
+      ) : null}
+      {heroeDetalle ? (
+        <div className="modal-heroe-fondo" role="presentation" onMouseDown={evento => { if (evento.target === evento.currentTarget) setHeroeDetalle(null); }}>
+          <section className="modal-heroe" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-heroe">
+            <div className="modal-heroe-cabecera"><span>EXPEDIENTE / {heroeDetalle.rol}</span><button type="button" onClick={() => setHeroeDetalle(null)} aria-label="Cerrar expediente">Cerrar ×</button></div>
+            <div className="modal-heroe-cuerpo">
+              <div className="modal-heroe-arte">
+                {heroeDetalle.arte ? <div className="modal-heroe-retrato" role="img" aria-label={"Retrato de " + heroeDetalle.nombre} style={{ backgroundImage: "url(" + heroeDetalle.arte.retrato + ")", backgroundSize: heroeDetalle.arte.columnas * 100 + "% " + heroeDetalle.arte.filas * 100 + "%", backgroundPosition: heroeDetalle.arte.columna / (heroeDetalle.arte.columnas - 1) * 100 + "% " + heroeDetalle.arte.fila / (heroeDetalle.arte.filas - 1) * 100 + "%" }} /> : <div className="modal-heroe-sin-arte">{heroeDetalle.nombre.slice(0, 1)}</div>}
+                <span>NEXO / {String(heroeDetalle.id).padStart(2, "0")}</span>
+              </div>
+              <div className="modal-heroe-info">
+                <h2 id="titulo-modal-heroe">{heroeDetalle.nombre}</h2>
+                <p className="modal-heroe-descripcion">{heroeDetalle.nombre} forma parte de NEXO como agente de {heroeDetalle.rol.toLowerCase()}. Sus habilidades aportan capacidades esenciales para las operaciones de Ciudad Nexo.</p>
+                <div className="modal-heroe-metadatos"><span>Poder <b>{heroeDetalle.rol}</b></span><strong>{heroeDetalle.coste} créditos</strong></div>
+                <div className="modal-heroe-estadisticas">
+                  {([{ nombre: "Fuerza", valor: heroeDetalle.fuerza }, { nombre: "Inteligencia", valor: heroeDetalle.inteligencia }, { nombre: "Velocidad", valor: heroeDetalle.velocidad }] as const).map(stat => (
+                    <div className="modal-heroe-stat" key={stat.nombre}><div><span>{stat.nombre}</span><strong>{stat.valor}<small> /100</small></strong></div><i><b style={{ width: Math.max(0, Math.min(100, stat.valor)) + "%" }} /></i></div>
+                  ))}
+                </div>
+                <button type="button" className="modal-heroe-accion" onClick={() => { if (heroeEnEquipo) retirarAgente(heroeDetalle.id); else intentarReclutar(heroeDetalle); setHeroeDetalle(null); }}>{heroeEnEquipo ? "Retirar" : "Reclutar agente"}</button>
+              </div>
+            </div>
+          </section>
         </div>
       ) : null}
     </main>
