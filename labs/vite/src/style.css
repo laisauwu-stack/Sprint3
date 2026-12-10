@@ -108,3 +108,10 @@
 .modal-heroe-accion:hover{filter:brightness(1.06);transform:translateY(-2px)}
 @media(max-width:700px){.modal-heroe-fondo{padding:9px}.modal-heroe{padding:19px;border-radius:12px;max-height:96vh}.modal-heroe-cabecera{margin-bottom:17px;font-size:8px}.modal-heroe-cuerpo{grid-template-columns:1fr;gap:18px}.modal-heroe-arte{max-height:270px;overflow:hidden}.modal-heroe-retrato{height:250px}.modal-heroe-arte>span{font-size:8px}.modal-heroe-info h2{font-size:32px;margin-bottom:12px}.modal-heroe-descripcion{font-size:11px;margin-bottom:17px}.modal-heroe-metadatos{padding-bottom:15px;margin-bottom:17px}.modal-heroe-estadisticas{gap:15px}.modal-heroe-accion{height:52px;margin-top:24px;width:100%}}
 @media(max-width:430px){.modal-heroe-retrato{height:210px}.modal-heroe-descripcion{line-height:1.55}}
+
+.abrir-ficha-heroe{display:block;padding:0;border:0;background:transparent;cursor:pointer;line-height:0}
+.abrir-ficha-heroe:focus-visible{outline:2px solid var(--lima);outline-offset:4px;border-radius:5px}
+.retrato-ficha-cuartel{display:block;width:clamp(66px,7vw,100px);height:clamp(88px,9vw,126px);background-repeat:no-repeat;border-radius:8px 8px 3px 3px;border:1px solid #d2dba6;box-shadow:0 8px 24px #000a;transition:transform .2s,filter .2s}
+.abrir-ficha-heroe:hover .retrato-ficha-cuartel{transform:translateY(-3px);filter:brightness(1.12)}
+@media(max-width:720px){.retrato-ficha-cuartel{width:48px;height:70px}}
+@media(prefers-reduced-motion:reduce){.retrato-ficha-cuartel{transition:none}}
