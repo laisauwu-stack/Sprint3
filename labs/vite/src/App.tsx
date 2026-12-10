@@ -7,6 +7,7 @@ import { TarjetaHeroe } from "./TarjetaHeroe";
 import { catalogoInvalido } from "./fixtures/catalogo-invalido";
 import { useCatalogo } from "./useCatalogo";
 import { useEquipo } from "./EquipoContext";
+import { AccesoNexo } from "./AccesoNexo";
 
 type Mision = {
   id: number;
@@ -294,7 +295,7 @@ export function App() {
       <header className="navegacion">
         <a className="marca-nexo" href="#inicio" onClick={() => setVista("campana")}>NEXO<span>OPERATIONS NETWORK</span></a>
         <nav aria-label="Navegación principal"><button type="button" className={vista === "campana" ? "nav-activo" : ""} onClick={() => setVista("campana")}>Campaña</button><button type="button" className={vista === "arsenal" ? "nav-activo" : ""} onClick={() => setVista("arsenal")}>Sala de mando</button><a href="#reto">El reto ↗</a></nav>
-        <span className="estado-central"><i /> Central en línea</span>
+        <div className="acciones-navegacion"><span className="estado-central"><i /> Central en línea</span><AccesoNexo /></div>
       </header>
       {vista === "campana" ? (
         <main className="campana" id="inicio">
