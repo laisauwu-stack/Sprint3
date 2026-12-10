@@ -118,6 +118,37 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
         <button type="button" className="enlace-volver" onClick={onVolver}>← Volver a la campaña</button>
         <span className="contador-agentes">{heroes.length} / {heroes.length} agentes</span>
       </div>
+      <section className="cuartel-operaciones" aria-label="Preparación visual del escuadrón">
+        <div className="cuartel-intro">Recluta tus unidades. Equilibra los roles. Prepara la operación.</div>
+        <div className="escenario-cuartel">
+          <div className="cuartel-cabecera"><span>CUARTEL DE OPERACIONES</span><strong>{equipo.length}/4 unidades · {mision.riesgo}</strong></div>
+          <div className="plazas-cuartel">
+            {Array.from({ length: 4 }, (_, indice) => {
+              const heroe = equipo[indice];
+              return (
+                <div className={"plaza-cuartel " + (heroe ? "plaza-ocupada" : "")} key={indice}>
+                  {heroe ? (
+                    <div className="unidad-cuartel">
+                      {heroe.arte?.retrato ? <img src={heroe.arte.retrato} alt={"Retrato de " + heroe.nombre} /> : <span className="unidad-inicial">{heroe.nombre.slice(0, 1)}</span>}
+                      <strong>{heroe.nombre}</strong>
+                      <small>{heroe.rol}</small>
+                      <button type="button" aria-label={"Retirar a " + heroe.nombre + " de la plaza " + (indice + 1)} onClick={() => retirarAgente(heroe.id)}>Retirar ×</button>
+                    </div>
+                  ) : (
+                    <button type="button" className="reclutar-cuartel" onClick={enfocarArsenal}>
+                      <span className="circulo-reclutar">＋</span>
+                      <strong>Reclutar unidad</strong>
+                    </button>
+                  )}
+                  <span className="etiqueta-plaza">Plaza {indice + 1}</span>
+                  <span className="plataforma-plaza" aria-hidden="true" />
+                </div>
+              );
+            })}
+          </div>
+          <p className="mensaje-cuartel">{equipo.length ? "Tu escuadrón está tomando forma. Sigue reclutando unidades en el arsenal inferior." : "Tu escuadrón comienza aquí. Recluta héroes en el arsenal inferior."}</p>
+        </div>
+      </section>
       <div className="encabezado-arsenal">
         <div><p className="kicker">02 / El escuadrón</p><h1>Arsenal de héroes</h1><p>Recluta tus unidades. Equilibra los roles. Prepara la operación.</p></div>
         <span className="estado-mision">Planificador de misión · En preparación</span>
