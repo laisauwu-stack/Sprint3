@@ -299,7 +299,7 @@ export function App() {
       {vista === "campana" ? (
         <main className="campana" id="inicio">
           <section className="portada-nexo">
-            <div className="portada-contenido"><p className="kicker">Ciudad Nexo / Sector 07</p><h1>El mañana necesita <em>un equipo.</em></h1><p>Elige a quienes harán la diferencia.<br />Forma tu escuadrón. Protege la ciudad.</p><button type="button" className="boton-principal" onClick={() => document.getElementById("misiones")?.scrollIntoView({ behavior: "smooth" })}>Elegir una misión <span>↗</span></button><small>01 / Protocolo amanecer</small></div>
+            <div className="portada-contenido"><p className="kicker">Ciudad Nexo / Sector 07</p><h1>El mañana necesita <em>un equipo.</em></h1><p>Elige a quienes harán la diferencia.<br />Forma tu escuadrón. Protege la ciudad.</p><button type="button" className="boton-principal" onClick={() => document.getElementById("misiones")?.scrollIntoView({ behavior: "smooth" })}>Elegir una misión <span>↗</span></button></div>
             <div className="portada-imagen" role="img" aria-label="Agentes de NEXO observan la ciudad desde las alturas" />
             <div className="portada-pie"><span>01 / Protocolo amanecer</span><span>18 agentes · 6 misiones</span></div>
           </section>
