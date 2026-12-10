@@ -84,7 +84,7 @@ Pendiente:
 Archivo y símbolo: `packages/estilos/primitivos.css` y `packages/estilos/semanticos.css`; tokens primitivos en `:root` y tema `.tema-formacion`.
 Prueba o captura: comprobación del navegador completada para los tokens semánticos y el tema de formación.
 Qué aprendí: separar tokens primitivos y semánticos permite conservar una sola implementación de los componentes. Los primitivos guardan los valores de la paleta y los semánticos expresan su función (fondo, texto, acento o borde). El tema de formación solo sobrescribe el acento, su estado hover y el foco con tonos dorados; los demás estilos se heredan, sin duplicar reglas ni componentes.
-Pendiente: integrar estos tokens en los estilos de la aplicación y verificar esa integración cuando corresponda.
+Pendiente: aplicar los tokens a los demás componentes y verificar su integración.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
@@ -210,14 +210,14 @@ Pendiente:
 Archivo y símbolo: `packages/estilos/escalas.css`; tokens de tipografía, títulos fluidos, espaciado, radios, sombras, anchos y movimiento.
 Prueba o captura: comprobación del navegador completada por el usuario con casos controlados.
 Qué aprendí: centralizar las escalas de diseño permite reutilizar medidas consistentes y ajustar tipografía, espacios, profundidad y transiciones desde variables CSS.
-Pendiente: integrar las escalas en los componentes y verificar esa integración cuando corresponda.
+Pendiente: integrar las escalas en los demás componentes y verificar esa integración cuando corresponda.
 
 ## Módulo 4 · Estilos base globales
 
 Archivo y símbolo: `packages/estilos/base.css`; estilos globales de `body`, encabezados, foco visible y clases reutilizables `.kicker`, `.boton-primario` y `.superficie`.
 Prueba o captura: comprobación del navegador completada por el usuario con casos controlados.
 Qué aprendí: los estilos base conectan los tokens semánticos y las escalas con la interfaz, mantienen un modelo de caja consistente, mejoran el foco visible y respetan la preferencia del usuario por reducir el movimiento.
-Pendiente: integrar los estilos base en la aplicación y verificar esa integración cuando corresponda.
+Pendiente: integrar los estilos base en los demás componentes y verificar esa integración cuando corresponda.
 
 ## Módulo 4 · Contraste comprobable de la paleta
 
@@ -227,3 +227,9 @@ Qué aprendí: WCAG calcula la luminancia relativa linealizando cada canal sRGB 
 Decisión de accesibilidad: el borde normal `#304243` sobre el fondo `#0c181a` alcanza solo 1.71:1, por debajo del contraste 3:1 recomendado para identificar componentes y límites de controles. Por eso los campos deben usar `--color-borde-fuerte` (`#6d897a`), que alcanza 4.74:1 sobre ese fondo.
 Pendiente: ejecutar `npm test` en el entorno local e integrar la comprobación donde se consuman los tokens.
 
+## Módulo 4 · Componentes que solo usan tokens
+
+Archivo y símbolo: `apps/web/components/TarjetaHeroe.module.css`; clases `.tarjeta`, `.seleccionada`, `.cuerpo`, `.rol` y `.nombre`. Integración en `TarjetaHeroe.tsx` con `EnlaceHeroe`, `useEquipo` y la clase global `.boton-primario`.
+Prueba o captura: comprobación del navegador completada por el usuario para los estilos del módulo CSS; captura visual pendiente de adjuntar.
+Qué aprendí: los módulos CSS aíslan los estilos de cada componente y los tokens mantienen coherentes superficie, bordes, acento, tipografía, espacios, elevación y movimiento. La selección hereda el acento del tema activo y la animación respeta `prefers-reduced-motion`.
+Pendiente: aplicar el mismo criterio a los demás componentes y adjuntar una captura de la tarjeta integrada.
