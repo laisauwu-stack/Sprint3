@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
+import Image from "next/image";
 import "./globals.css";
 import "./esqueleto.css";
 import { Cabecera } from "../components/Cabecera";
@@ -29,7 +30,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Cabecera />
           {children}
         </Proveedores>
-        <footer className="pie-app">NEXO · Reto 04 · Frontend Universidad de Caldas</footer>
+        <footer className="pie-app">
+          <Image
+            src="/imagen/guardianes.png"
+            alt="Los guardianes de Ciudad Nexo reunidos como equipo"
+            width={180}
+            height={72}
+            className="pie-app-imagen"
+          />
+          <span>NEXO · Reto 04 · Frontend Universidad de Caldas</span>
+        </footer>
       </body>
     </html>
   );

@@ -2,7 +2,12 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-export type Usuario = { id: number; usuario: string; rol: "operador" | "coordinador" };
+export type Usuario = {
+  id?: number;
+  usuario: string;
+  rol?: "operador" | "coordinador";
+};
+
 export type Sesion = { token: string; expiraEn: string; usuario: Usuario };
 
 type ValorSesion = {
@@ -13,8 +18,6 @@ type ValorSesion = {
 
 const SesionContext = createContext<ValorSesion | null>(null);
 
-// La API docente pide guardar el token solo en memoria: nada de localStorage
-// ni cookies. Al recargar, la persona vuelve a iniciar sesión (paso 19).
 export function SesionProveedor({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
   return (

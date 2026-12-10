@@ -65,11 +65,133 @@
   max-width: 70ch;
 }
 .pie-app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-4, 1rem);
   padding: var(--espacio-6, 2rem) var(--margen-pagina, 5%);
   font-size: var(--texto-sm, 0.8125rem);
+}
+.pie-app-imagen {
+  width: 180px;
+  height: 72px;
+  object-fit: contain;
 }
 @media (max-width: 900px) {
   .dos-columnas {
     grid-template-columns: 1fr;
   }
+}
+
+/* Acceso y registro */
+.pagina-acceso {
+  display: grid;
+  min-height: min(760px, calc(100svh - 100px));
+  place-items: center;
+}
+.acceso-panel {
+  width: min(100%, 500px);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-elevada);
+}
+.acceso-panel h1 {
+  margin: .5rem 0;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  letter-spacing: -.06em;
+}
+.acceso-intro {
+  max-width: 38ch;
+  color: var(--color-texto-secundario);
+  margin: 0 0 1.8rem;
+}
+.acceso-pestanas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .35rem;
+  padding: .3rem;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+.acceso-pestanas button {
+  border: 0;
+  border-radius: var(--radio-sm);
+  padding: .8rem;
+  color: var(--color-texto-secundario);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.acceso-pestanas button.activa {
+  color: var(--color-texto-acento);
+  background: var(--color-acento);
+  font-weight: 700;
+}
+.formulario-acceso {
+  display: grid;
+  gap: .65rem;
+}
+.formulario-acceso label {
+  margin-top: .55rem;
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+.formulario-acceso input {
+  width: 100%;
+  min-height: 48px;
+  padding: .8rem .9rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: inherit;
+}
+.formulario-acceso input::placeholder {
+  color: var(--color-texto-tenue);
+}
+.acceso-enviar {
+  width: 100%;
+  margin-top: 1rem;
+  cursor: pointer;
+}
+.acceso-enviar:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+.acceso-error {
+  margin: .5rem 0 0;
+  color: var(--color-texto-peligro);
+  font-size: var(--texto-sm);
+}
+.acceso-alternativa {
+  margin: 1.4rem 0 .5rem;
+  color: var(--color-texto-secundario);
+  text-align: center;
+  font-size: var(--texto-sm);
+}
+.acceso-alternativa button {
+  padding: 0;
+  border: 0;
+  color: var(--color-acento);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.acceso-volver {
+  display: block;
+  margin-top: 1.5rem;
+  color: var(--color-texto-tenue);
+  text-align: center;
+  text-decoration: none;
+  font-size: var(--texto-sm);
+}
+.cabecera-error {
+  color: var(--color-texto-peligro);
+  font-size: var(--texto-xs);
 }
