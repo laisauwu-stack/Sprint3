@@ -218,3 +218,12 @@ Archivo y símbolo: `packages/estilos/base.css`; estilos globales de `body`, enc
 Prueba o captura: comprobación del navegador completada por el usuario con casos controlados.
 Qué aprendí: los estilos base conectan los tokens semánticos y las escalas con la interfaz, mantienen un modelo de caja consistente, mejoran el foco visible y respetan la preferencia del usuario por reducir el movimiento.
 Pendiente: integrar los estilos base en la aplicación y verificar esa integración cuando corresponda.
+
+## Módulo 4 · Contraste comprobable de la paleta
+
+Archivo y símbolo: `packages/estilos/contraste.ts`; funciones `luminancia`, `contraste` y `cumpleAA`. Pruebas en `tests/contraste.test.ts` con Vitest.
+Prueba o captura: comprobación del navegador completada por el usuario; se añadieron pruebas automatizadas para pares de la paleta, hexadecimal inválido, texto grande y simetría del contraste. La ejecución local de Vitest queda pendiente de verificación.
+Qué aprendí: WCAG calcula la luminancia relativa linealizando cada canal sRGB y ponderando rojo, verde y azul. La razón de contraste compara la luminancia mayor y menor con el ajuste de 0.05. AA exige 4.5:1 para texto normal y 3:1 para texto grande.
+Decisión de accesibilidad: el borde normal `#304243` sobre el fondo `#0c181a` alcanza solo 1.71:1, por debajo del contraste 3:1 recomendado para identificar componentes y límites de controles. Por eso los campos deben usar `--color-borde-fuerte` (`#6d897a`), que alcanza 4.74:1 sobre ese fondo.
+Pendiente: ejecutar `npm test` en el entorno local e integrar la comprobación donde se consuman los tokens.
+
