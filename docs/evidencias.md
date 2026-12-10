@@ -81,10 +81,10 @@ Pendiente:
 
 ## Módulo 4 · Componentes UI modernos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/estilos/primitivos.css` y `packages/estilos/semanticos.css`; tokens primitivos en `:root` y tema `.tema-formacion`.
+Prueba o captura: comprobación del navegador completada para los tokens semánticos y el tema de formación.
+Qué aprendí: separar tokens primitivos y semánticos permite conservar una sola implementación de los componentes. Los primitivos guardan los valores de la paleta y los semánticos expresan su función (fondo, texto, acento o borde). El tema de formación solo sobrescribe el acento, su estado hover y el foco con tonos dorados; los demás estilos se heredan, sin duplicar reglas ni componentes.
+Pendiente: integrar estos tokens en los estilos de la aplicación y verificar esa integración cuando corresponda.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
