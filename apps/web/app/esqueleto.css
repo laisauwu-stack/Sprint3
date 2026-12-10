@@ -73,3 +73,192 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Cierre de campaña */
+.pie-campana {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  max-width: 1440px;
+  margin: 3rem auto 0;
+  padding: clamp(2rem, 5vw, 4.5rem) 5%;
+  overflow: hidden;
+  background: var(--color-fondo-profundo);
+  border-top: 1px solid var(--color-borde);
+}
+.pie-campana-imagen {
+  position: relative;
+  min-height: clamp(240px, 32vw, 440px);
+  overflow: hidden;
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+.pie-campana-imagen img {
+  object-fit: cover;
+  object-position: center 28%;
+}
+.pie-campana-contenido {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+}
+.pie-campana-contenido h2 {
+  max-width: 10ch;
+  margin: .8rem 0 1rem;
+  font-size: clamp(2.7rem, 5.5vw, 5.4rem);
+  letter-spacing: -.065em;
+  line-height: .98;
+}
+.pie-campana-contenido h2 em {
+  color: var(--color-acento);
+  font-style: normal;
+}
+.pie-campana-contenido > p:not(.kicker) {
+  max-width: 42ch;
+  margin: 0 0 1.6rem;
+  color: var(--color-texto-secundario);
+}
+.pie-campana-contenido a {
+  display: inline-flex;
+  text-decoration: none;
+}
+.pie-campana-marca {
+  position: absolute;
+  right: 5%;
+  bottom: 1rem;
+  color: var(--color-texto-tenue);
+  font-family: var(--fuente-titulo);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+/* Acceso y registro */
+.pagina-acceso {
+  display: grid;
+  min-height: min(760px, calc(100svh - 100px));
+  place-items: center;
+}
+.acceso-panel {
+  width: min(100%, 500px);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-elevada);
+}
+.acceso-panel h1 {
+  margin: .5rem 0;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  letter-spacing: -.06em;
+}
+.acceso-intro {
+  max-width: 38ch;
+  color: var(--color-texto-secundario);
+  margin: 0 0 1.8rem;
+}
+.acceso-pestanas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .35rem;
+  padding: .3rem;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+.acceso-pestanas button {
+  border: 0;
+  border-radius: var(--radio-sm);
+  padding: .8rem;
+  color: var(--color-texto-secundario);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.acceso-pestanas button.activa {
+  color: var(--color-texto-acento);
+  background: var(--color-acento);
+  font-weight: 700;
+}
+.formulario-acceso {
+  display: grid;
+  gap: .65rem;
+}
+.formulario-acceso label {
+  margin-top: .55rem;
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+.formulario-acceso input {
+  width: 100%;
+  min-height: 48px;
+  padding: .8rem .9rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: inherit;
+}
+.formulario-acceso input::placeholder {
+  color: var(--color-texto-tenue);
+}
+.acceso-enviar {
+  width: 100%;
+  margin-top: 1rem;
+  cursor: pointer;
+}
+.acceso-enviar:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+.acceso-error {
+  margin: .5rem 0 0;
+  color: var(--color-texto-peligro);
+  font-size: var(--texto-sm);
+}
+.acceso-alternativa {
+  margin: 1.4rem 0 .5rem;
+  color: var(--color-texto-secundario);
+  text-align: center;
+  font-size: var(--texto-sm);
+}
+.acceso-alternativa button {
+  padding: 0;
+  border: 0;
+  color: var(--color-acento);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.acceso-volver {
+  display: block;
+  margin-top: 1.5rem;
+  color: var(--color-texto-tenue);
+  text-align: center;
+  text-decoration: none;
+  font-size: var(--texto-sm);
+}
+.cabecera-error {
+  color: var(--color-texto-peligro);
+  font-size: var(--texto-xs);
+}
+@media (max-width: 760px) {
+  .pie-campana {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 2rem 5%;
+  }
+  .pie-campana-imagen {
+    min-height: 230px;
+  }
+  .pie-campana-contenido h2 {
+    max-width: 12ch;
+  }
+  .pie-campana-marca {
+    bottom: .6rem;
+  }
+}

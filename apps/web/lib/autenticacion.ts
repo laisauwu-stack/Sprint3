@@ -6,8 +6,9 @@ export interface Credenciales {
 }
 
 export interface Usuario {
+  id?: number;
   usuario: string;
-  rol?: string;
+  rol?: "operador" | "coordinador";
   [campo: string]: unknown;
 }
 
@@ -78,5 +79,4 @@ export async function cerrarSesion(token: string): Promise<void> {
   });
 
   if (!respuesta.ok) await manejarError(respuesta);
-  return undefined;
 }

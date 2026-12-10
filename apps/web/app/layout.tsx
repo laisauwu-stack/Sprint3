@@ -4,6 +4,7 @@ import { DM_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import "./esqueleto.css";
 import { Cabecera } from "../components/Cabecera";
+import { PieCampana } from "../components/PieCampana";
 import { Proveedores } from "../components/Proveedores";
 
 const dmSans = DM_Sans({
@@ -28,8 +29,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Proveedores>
           <Cabecera />
           {children}
+          <PieCampana />
         </Proveedores>
-        <footer className="pie-app">NEXO · Reto 04 · Frontend Universidad de Caldas</footer>
       </body>
     </html>
   );
