@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { calcularPuntuacion } from "../../../packages/dominio/cargar";
@@ -8,139 +8,175 @@ import { catalogoInvalido } from "./fixtures/catalogo-invalido";
 import { useCatalogo } from "./useCatalogo";
 import { useEquipo } from "./EquipoContext";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
-const CATALOGO_URL = API_URL + "/catalogo";
-
-type CatalogoProps = {
-  ultimoReclutado?: Heroe;
+type Mision = {
+  id: number;
+  nombre: string;
+  objetivo: string;
+  riesgo: string;
+  presupuesto: number;
+  potencia: number;
+  roles: string[];
+  imagen: number;
 };
 
-function Catalogo({ ultimoReclutado }: CatalogoProps) {
-  const { heroes, error, cargando, reintentar, validarDatos } = useCatalogo(CATALOGO_URL);
-  const { reclutar } = useEquipo();
-  const [busqueda, setBusqueda] = useState("");
+const misiones: Mision[] = [
+  { id: 1, nombre: "Apagón en el puerto", objetivo: "Restablece la energía sin interrumpir la evacuación.", riesgo: "Moderado", presupuesto: 100, potencia: 180, roles: ["Vanguardia", "Control"], imagen: 0 },
+  { id: 2, nombre: "Rescate en las alturas", objetivo: "Evacúa a los civiles y estabiliza la infraestructura.", riesgo: "Alto", presupuesto: 105, potencia: 195, roles: ["Control", "Soporte"], imagen: 1 },
+  { id: 3, nombre: "La señal perdida", objetivo: "Localiza la fuente de la señal y recupera el enlace.", riesgo: "Crítico", presupuesto: 110, potencia: 210, roles: ["Soporte", "Vanguardia"], imagen: 2 },
+  { id: 4, nombre: "Tormenta de plasma", objetivo: "Restablece la energía sin interrumpir la evacuación.", riesgo: "Moderado", presupuesto: 115, potencia: 225, roles: ["Vanguardia", "Control"], imagen: 3 },
+  { id: 5, nombre: "El último convoy", objetivo: "Evacúa a los civiles y estabiliza la infraestructura.", riesgo: "Alto", presupuesto: 120, potencia: 240, roles: ["Control", "Soporte"], imagen: 4 },
+  { id: 6, nombre: "Protocolo amanecer", objetivo: "Localiza la fuente de la señal y recupera el enlace.", riesgo: "Crítico", presupuesto: 125, potencia: 255, roles: ["Soporte", "Vanguardia"], imagen: 5 },
+];
 
-  const probarFixtureInvalido = () => {
-    validarDatos(catalogoInvalido);
+const API_URL = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
+const CATALOGO_URL = API_URL.replace(/\/$/, "") + "/catalogo";
+const roles = ["Todos", "Vanguardia", "Control", "Soporte"];
+
+function normalizar(valor: string) {
+  return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
+}
+
+type CatalogoProps = {
+  mision: Mision;
+  onVolver: () => void;
+};
+
+function TarjetaConEstadisticas({ heroe, seleccionado }: { heroe: Heroe; seleccionado: boolean }) {
+  const puntuacion = calcularPuntuacion(heroe);
+  return (
+    <div className={"tarjeta-arsenal " + (seleccionado ? "esta-seleccionada" : "")}>
+      <TarjetaHeroe heroe={heroe} onReclutar={() => {}} />
+      <div className="estadisticas-heroe">
+        <div className="estadistica-linea"><span>Fuerza</span><strong>{heroe.fuerza}</strong><i style={{ width: Math.min(100, heroe.fuerza) + "%" }} /></div>
+        <div className="estadistica-linea"><span>Inteligencia</span><strong>{heroe.inteligencia}</strong><i style={{ width: Math.min(100, heroe.inteligencia) + "%" }} /></div>
+        <div className="estadistica-linea"><span>Velocidad</span><strong>{heroe.velocidad}</strong><i style={{ width: Math.min(100, heroe.velocidad) + "%" }} /></div>
+        <small>{puntuacion} puntos de potencia</small>
+      </div>
+    </div>
+  );
+}
+
+function Catalogo({ mision, onVolver }: CatalogoProps) {
+  const { heroes, error, cargando, reintentar, validarDatos } = useCatalogo(CATALOGO_URL);
+  const { equipo, reclutar, retirar, vaciar } = useEquipo();
+  const [busqueda, setBusqueda] = useState("");
+  const [rolActivo, setRolActivo] = useState("Todos");
+  const [orden, setOrden] = useState("nombre");
+  const [soloPresupuesto, setSoloPresupuesto] = useState(true);
+  const [aviso, setAviso] = useState("");
+
+  const heroesFiltrados = useMemo(() => {
+    let resultado = filtrarHeroes(heroes, busqueda);
+    if (rolActivo !== "Todos") resultado = resultado.filter(heroe => normalizar(heroe.rol) === normalizar(rolActivo));
+    if (soloPresupuesto) resultado = resultado.filter(heroe => heroe.coste <= mision.presupuesto);
+    return [...resultado].sort((a, b) => orden === "coste" ? a.coste - b.coste : a.nombre.localeCompare(b.nombre, "es"));
+  }, [heroes, busqueda, rolActivo, orden, soloPresupuesto, mision.presupuesto]);
+
+  const coste = equipo.reduce((total, heroe) => total + heroe.coste, 0);
+  const potencia = equipo.reduce((total, heroe) => total + calcularPuntuacion(heroe), 0);
+  const rolesEquipo = [...new Set(equipo.map(heroe => normalizar(heroe.rol)))];
+  const tieneRoles = mision.roles.every(rol => rolesEquipo.includes(normalizar(rol)));
+  const formacionValida = equipo.length >= 2 && equipo.length <= 4 && coste <= mision.presupuesto && potencia >= mision.potencia && tieneRoles;
+  const ultimoReclutado = equipo[equipo.length - 1];
+
+  const intentarReclutar = (heroe: Heroe) => {
+    if (equipo.some(integrante => integrante.id === heroe.id)) return;
+    if (equipo.length >= 4) { setAviso("La formación admite máximo cuatro agentes."); return; }
+    if (coste + heroe.coste > mision.presupuesto) { setAviso("Este agente supera el presupuesto disponible."); return; }
+    reclutar(heroe);
+    setAviso("");
   };
 
-  const heroesFiltrados = filtrarHeroes(heroes, busqueda);
-
-  if (cargando) {
-    return (
-      <section aria-label="Catálogo de héroes">
-        <p role="status">Buscando héroes…</p>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section aria-label="Catálogo de héroes">
-        <div role="alert">
-          <p>{error}</p>
-          <button type="button" onClick={reintentar}>Reintentar catálogo</button>
-        </div>
-        <button type="button" onClick={probarFixtureInvalido}>Probar fixture inválido</button>
-      </section>
-    );
-  }
+  const probarFixtureInvalido = () => validarDatos(catalogoInvalido);
 
   return (
-    <section aria-label="Catálogo de héroes">
-      <h2>{heroesFiltrados.length} héroes encontrados</h2>
-      <label htmlFor="buscar-heroe">Buscar héroe por nombre</label>
-      <input
-        id="buscar-heroe"
-        type="search"
-        value={busqueda}
-        onChange={evento => setBusqueda(evento.target.value)}
-        placeholder="Ej. BRUMA"
-      />
-      {ultimoReclutado && (
-        <section aria-label="Puntuación del héroe seleccionado">
-          <p role="status">
-            Último héroe reclutado: <strong>{ultimoReclutado.nombre}</strong>
-          </p>
-          <p>Puntuación: {calcularPuntuacion(ultimoReclutado)}</p>
-        </section>
-      )}
-      {heroesFiltrados.length > 0 ? (
-        <div className="catalogo">
-          {heroesFiltrados.map(heroe => (
-            <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={reclutar} />
-          ))}
+    <main className="vista-arsenal" id="arsenal">
+      <div className="barra-vista">
+        <button type="button" className="enlace-volver" onClick={onVolver}>← Volver a la campaña</button>
+        <span className="contador-agentes">{heroes.length} / {heroes.length} agentes</span>
+      </div>
+      <div className="encabezado-arsenal">
+        <div><p className="kicker">02 / El escuadrón</p><h1>Arsenal de héroes</h1><p>Recluta tus unidades. Equilibra los roles. Prepara la operación.</p></div>
+        <span className="estado-mision">Planificador de misión · En preparación</span>
+      </div>
+      {cargando ? <p className="mensaje-estado" role="status">Conectando con el arsenal…</p> : null}
+      {error ? <div className="error-catalogo" role="alert"><p>No se pudo cargar el arsenal: {error}</p><button type="button" onClick={reintentar}>Reintentar catálogo</button></div> : null}
+      {!cargando && !error ? (
+        <div className="distribucion-arsenal">
+          <section className="zona-heroes" aria-label="Héroes disponibles">
+            <div className="controles-catalogo">
+              <label className="campo-busqueda">Buscar agente<input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} placeholder="Buscar por nombre o poder…" /></label>
+              <label className="campo-orden">Ordenar por<select value={orden} onChange={evento => setOrden(evento.target.value)}><option value="nombre">Nombre A–Z</option><option value="coste">Menor coste</option></select></label>
+            </div>
+            <div className="filtros-rol" aria-label="Filtrar por rol">{roles.map(rol => <button key={rol} type="button" className={rolActivo === rol ? "filtro-activo" : ""} aria-pressed={rolActivo === rol} onClick={() => setRolActivo(rol)}>{rol}</button>)}<label><input type="checkbox" checked={soloPresupuesto} onChange={evento => setSoloPresupuesto(evento.target.checked)} /> Dentro del presupuesto</label></div>
+            {ultimoReclutado ? <p className="ultimo-reclutado" role="status">Último agente reclutado: <strong>{ultimoReclutado.nombre}</strong> · {calcularPuntuacion(ultimoReclutado)} puntos</p> : null}
+            <p className="resultado-catalogo">{heroesFiltrados.length} agentes disponibles</p>
+            {heroesFiltrados.length ? <div className="catalogo">{heroesFiltrados.map(heroe => <div className="tarjeta-contenedor" key={heroe.id}><TarjetaConEstadisticas heroe={heroe} seleccionado={equipo.some(integrante => integrante.id === heroe.id)} /><div className="acciones-tarjeta">{equipo.some(integrante => integrante.id === heroe.id) ? <button type="button" className="boton-reclutado" disabled>En el equipo</button> : <button type="button" onClick={() => intentarReclutar(heroe)}>+ Reclutar unidad</button>}</div></div>)}</div> : <p className="mensaje-estado" role="status">No hay agentes que coincidan con esos filtros.</p>}
+            <details className="prueba-tecnica"><summary>Prueba de validación del catálogo</summary><p>Comprueba que el esquema rechaza un coste con formato incorrecto.</p><button type="button" onClick={probarFixtureInvalido}>Probar fixture inválido</button></details>
+          </section>
+          <aside className="panel-mision" aria-label="Planificador de misión">
+            <div className="panel-etiqueta"><span>Planificador de misión</span><small>En preparación</small></div>
+            <h2>{mision.nombre}</h2><p>{mision.objetivo}</p>
+            <button className="enlace-requisitos" type="button" onClick={() => document.getElementById("requisitos-mision")?.scrollIntoView({ behavior: "smooth", block: "center" })}>Ver requisitos de esta misión ↗</button>
+            <div className="resumen-mision"><span>2–4 héroes</span><span>Máx. {mision.presupuesto} cr.</span><span>Mín. {mision.potencia} pts.</span><p>Roles: {mision.roles.join(" + ")}</p></div>
+            <div className="datos-operacion"><div><span>Riesgo</span><strong>{mision.riesgo}</strong></div><div><span>Potencia actual</span><strong>{potencia} pts.</strong></div></div>
+            <section className="formacion-equipo" id="requisitos-mision"><div className="titulo-formacion"><h3>Tu formación</h3><span>{equipo.length.toString().padStart(2, "0")} / 04</span></div>
+              {equipo.length ? equipo.map(heroe => <div className="integrante" key={heroe.id}><span className="punto-integrante">✓</span><div><strong>{heroe.nombre}</strong><small>{heroe.rol} · {heroe.coste} créditos</small></div><button type="button" aria-label={"Retirar a " + heroe.nombre} onClick={() => retirar(heroe.id)}>×</button></div>) : <p className="puesto-vacio">Tu escuadrón empieza aquí. Recluta agentes del arsenal.</p>}
+              {Array.from({ length: Math.max(0, 4 - equipo.length) }).map((_, indice) => <div className="puesto-vacio-linea" key={indice}><span>＋</span> Recluta un agente</div>)}
+            </section>
+            <div className="medidores-equipo"><div><span>Presupuesto</span><strong>{coste} / {mision.presupuesto}</strong><i><b style={{ width: Math.min(100, coste / mision.presupuesto * 100) + "%" }} /></i></div><div><span>Potencia</span><strong>{potencia} / {mision.potencia}</strong><i><b className={potencia >= mision.potencia ? "medidor-ok" : ""} style={{ width: Math.min(100, potencia / mision.potencia * 100) + "%" }} /></i></div></div>
+            {aviso ? <p className="aviso-equipo" role="alert">{aviso}</p> : null}
+            <p className={"validacion-equipo " + (formacionValida ? "validacion-ok" : "")} role="status">{formacionValida ? "Formación lista para la misión." : "Completa los integrantes, presupuesto, potencia y roles requeridos."}</p>
+            <button type="button" className="boton-vaciar" onClick={vaciar} disabled={!equipo.length}>Vaciar formación</button>
+            <button type="button" className="boton-formar" disabled={!formacionValida} onClick={() => setAviso("¡Formación validada! Ya puedes continuar con la asignación desde el flujo de equipos.")}>Formar equipo para esta misión ↗</button>
+          </aside>
         </div>
-      ) : (
-        <p role="status">No se encontraron héroes con ese nombre.</p>
-      )}
-      <section aria-label="Prueba de validación">
-        <h2>Prueba de TypeScript y Zod</h2>
-        <p>El fixture de demostración contiene un coste de texto en lugar de un número.</p>
-        <button type="button" onClick={probarFixtureInvalido}>Probar fixture inválido</button>
-      </section>
-    </section>
+      ) : null}
+    </main>
   );
 }
 
 export function App() {
-  const { equipo, retirar, vaciar } = useEquipo();
   const [etiquetaVisible, setEtiquetaVisible] = useState<EtiquetaMision | null>(null);
-  const [mostrarCatalogo, setMostrarCatalogo] = useState(true);
+  const [misionActiva, setMisionActiva] = useState<Mision>(misiones[0]);
+  const [vista, setVista] = useState<"campana" | "arsenal">("campana");
 
   useEffect(() => {
     let activo = true;
-
     import("../../../packages/dominio/etiqueta").then(moduloEtiqueta => {
       if (activo) setEtiquetaVisible(moduloEtiqueta.etiquetaMision(null));
     });
-
-    return () => {
-      activo = false;
-    };
+    return () => { activo = false; };
   }, []);
 
-  const ultimoReclutado: Heroe | undefined = equipo[equipo.length - 1];
+  const abrirMision = (mision: Mision) => {
+    setMisionActiva(mision);
+    setVista("arsenal");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <main>
-      <header>
-        <p>RETO 04 / MI LABORATORIO</p>
-        <h1>NEXO</h1>
-        <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
+    <div className="sitio-nexo">
+      <header className="navegacion">
+        <a className="marca-nexo" href="#inicio" onClick={() => setVista("campana")}>NEXO<span>OPERATIONS NETWORK</span></a>
+        <nav aria-label="Navegación principal"><button type="button" className={vista === "campana" ? "nav-activo" : ""} onClick={() => setVista("campana")}>Campaña</button><button type="button" className={vista === "arsenal" ? "nav-activo" : ""} onClick={() => setVista("arsenal")}>Sala de mando</button><a href="#reto">El reto ↗</a></nav>
+        <span className="estado-central"><i /> Central en línea</span>
       </header>
-
-      <button type="button" onClick={() => setMostrarCatalogo(visible => !visible)}>
-        {mostrarCatalogo ? "Desmontar catálogo" : "Montar catálogo"}
-      </button>
-
-      {mostrarCatalogo && <Catalogo ultimoReclutado={ultimoReclutado} />}
-
-      <section aria-label="Equipo reclutado">
-        <h2>Mi equipo ({equipo.length})</h2>
-        {equipo.length > 0 ? (
-          <>
-            <ul>
-              {equipo.map(heroe => (
-                <li key={heroe.id}>
-                  {heroe.nombre} — {heroe.rol}
-                  <button type="button" onClick={() => retirar(heroe.id)}>Retirar</button>
-                </li>
-              ))}
-            </ul>
-            <button type="button" onClick={vaciar}>Vaciar equipo</button>
-          </>
-        ) : (
-          <p>Aún no has reclutado héroes.</p>
-        )}
-      </section>
-
-      <section aria-label="Etiqueta de misión">
-        <h2>Prueba de módulos ES y carga dinámica</h2>
-        {etiquetaVisible !== null && (
-          <pre role="status">{JSON.stringify(etiquetaVisible)}</pre>
-        )}
-      </section>
-    </main>
+      {vista === "campana" ? (
+        <main className="campana" id="inicio">
+          <section className="portada-nexo">
+            <div className="portada-contenido"><p className="kicker">Ciudad Nexo / Sector 07</p><h1>El mañana necesita <em>un equipo.</em></h1><p>Elige a quienes harán la diferencia.<br />Forma tu escuadrón. Protege la ciudad.</p><button type="button" className="boton-principal" onClick={() => document.getElementById("misiones")?.scrollIntoView({ behavior: "smooth" })}>Elegir una misión <span>↗</span></button><small>01 / Protocolo amanecer</small></div>
+            <div className="portada-imagen" role="img" aria-label="Agentes de NEXO observan la ciudad desde las alturas" />
+            <div className="portada-pie"><span>01 / Protocolo amanecer</span><span>18 agentes · 6 misiones</span></div>
+          </section>
+          <div className="frase-central"><span>Un universo original</span><strong>Distintos poderes. Un mismo propósito.</strong><span>Reto 04 / Frontend</span></div>
+          <section className="seccion-misiones" id="misiones"><div className="titulo-seccion"><div><p className="kicker">01 / El objetivo</p><h2>La ciudad no espera.</h2></div><p>Conoce el objetivo y sus condiciones.<br />Abre una misión antes de reunir a tu equipo.</p></div>
+            <div className="rejilla-misiones">{misiones.map((mision, indice) => <article className="tarjeta-mision" key={mision.id}><div className="imagen-mision" style={{ backgroundImage: "url(/misiones.jpg)", backgroundSize: "300% 200%", backgroundPosition: ((mision.imagen % 3) * 50) + "% " + (Math.floor(mision.imagen / 3) * 100) + "%" }}><span className="riesgo">Riesgo {mision.riesgo.toLowerCase()}</span>{indice === 0 ? <span className="estado-plan">En planificación</span> : null}</div><div className="contenido-mision"><small>Operación {String(mision.id).padStart(2, "0")}</small><h3>{mision.nombre}</h3><p>{mision.objetivo}</p><div className="cifras-mision"><div><strong>2–4</strong><span>héroes</span></div><div><strong>{mision.presupuesto}</strong><span>créditos máx.</span></div><div><strong>{mision.potencia}</strong><span>potencia mín.</span></div></div><div className="roles-mision"><span>Necesita</span>{mision.roles.map(rol => <b key={rol}>{rol}</b>)}</div><button type="button" className="ver-briefing" onClick={() => abrirMision(mision)}>Ver briefing y requisitos <span>↗</span></button></div></article>)}</div>
+          </section>
+          <footer className="pie-nexo" id="reto"><strong>NEXO</strong><span>Referencia visual del Reto 04 · Personajes originales</span><button type="button" onClick={() => setVista("arsenal")}>Explorar API ↗</button></footer>
+        </main>
+      ) : <Catalogo mision={misionActiva} onVolver={() => setVista("campana")} />}
+      {etiquetaVisible !== null ? <span className="etiqueta-tecnica" aria-label="Estado del módulo">{etiquetaVisible.nombre} · {etiquetaVisible.presupuesto} créditos</span> : null}
+    </div>
   );
 }
