@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import {
   cerrarSesion,
   iniciarSesion,
@@ -52,7 +53,7 @@ export function AccesoNexo() {
     setError("");
   };
 
-  const enviar = async (evento: React.FormEvent<HTMLFormElement>) => {
+  const enviar = async (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     setCargando(true);
     setError("");
