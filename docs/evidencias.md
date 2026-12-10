@@ -211,3 +211,10 @@ Archivo y símbolo: `packages/estilos/escalas.css`; tokens de tipografía, títu
 Prueba o captura: comprobación del navegador completada por el usuario con casos controlados.
 Qué aprendí: centralizar las escalas de diseño permite reutilizar medidas consistentes y ajustar tipografía, espacios, profundidad y transiciones desde variables CSS.
 Pendiente: integrar las escalas en los componentes y verificar esa integración cuando corresponda.
+
+## Módulo 4 · Estilos base globales
+
+Archivo y símbolo: `packages/estilos/base.css`; estilos globales de `body`, encabezados, foco visible y clases reutilizables `.kicker`, `.boton-primario` y `.superficie`.
+Prueba o captura: comprobación del navegador completada por el usuario con casos controlados.
+Qué aprendí: los estilos base conectan los tokens semánticos y las escalas con la interfaz, mantienen un modelo de caja consistente, mejoran el foco visible y respetan la preferencia del usuario por reducir el movimiento.
+Pendiente: integrar los estilos base en la aplicación y verificar esa integración cuando corresponda.
