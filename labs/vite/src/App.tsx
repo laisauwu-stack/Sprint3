@@ -139,7 +139,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
                 <div className={"plaza-cuartel " + (heroe ? "plaza-ocupada" : "")} key={indice}>
                   {heroe ? (
                     <div className="unidad-cuartel">
-                      {heroe.arte?.retrato ? <img src={heroe.arte.retrato} alt={"Retrato de " + heroe.nombre} /> : <span className="unidad-inicial">{heroe.nombre.slice(0, 1)}</span>}
+                      {heroe.arte?.retrato ? <button type="button" className="abrir-ficha-heroe" onClick={() => setHeroeDetalle(heroe)} aria-label={"Abrir expediente de " + heroe.nombre}><span className="retrato-ficha-cuartel" role="img" aria-label={"Retrato de " + heroe.nombre} style={{ backgroundImage: "url(" + heroe.arte.retrato + ")", backgroundSize: heroe.arte.columnas * 100 + "% " + heroe.arte.filas * 100 + "%", backgroundPosition: heroe.arte.columna / (heroe.arte.columnas - 1) * 100 + "% " + heroe.arte.fila / (heroe.arte.filas - 1) * 100 + "%" }} /></button> : <button type="button" className="abrir-ficha-heroe" onClick={() => setHeroeDetalle(heroe)} aria-label={"Abrir expediente de " + heroe.nombre}><span className="unidad-inicial">{heroe.nombre.slice(0, 1)}</span></button>}
                       <strong>{heroe.nombre}</strong>
                       <small>{heroe.rol}</small>
                       <button type="button" aria-label={"Retirar a " + heroe.nombre + " de la plaza " + (indice + 1)} onClick={() => retirarAgente(heroe.id)}>Retirar ×</button>
