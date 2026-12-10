@@ -140,6 +140,7 @@ export function App() {
   const [etiquetaVisible, setEtiquetaVisible] = useState<EtiquetaMision | null>(null);
   const [misionActiva, setMisionActiva] = useState<Mision>(misiones[0]);
   const [vista, setVista] = useState<"campana" | "arsenal">("campana");
+  const [misionDetalle, setMisionDetalle] = useState<Mision | null>(null);
 
   useEffect(() => {
     let activo = true;
@@ -149,8 +150,24 @@ export function App() {
     return () => { activo = false; };
   }, []);
 
-  const abrirMision = (mision: Mision) => {
-    setMisionActiva(mision);
+  useEffect(() => {
+    if (!misionDetalle) return;
+    const cerrarConEscape = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") setMisionDetalle(null);
+    };
+    document.addEventListener("keydown", cerrarConEscape);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", cerrarConEscape);
+      document.body.style.overflow = "";
+    };
+  }, [misionDetalle]);
+
+  const abrirMision = (mision: Mision) => setMisionDetalle(mision);
+
+  const irAlArsenal = () => {
+    if (misionDetalle) setMisionActiva(misionDetalle);
+    setMisionDetalle(null);
     setVista("arsenal");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -171,11 +188,37 @@ export function App() {
           </section>
           <div className="frase-central"><span>Un universo original</span><strong>Distintos poderes. Un mismo propósito.</strong><span>Reto 04 / Frontend</span></div>
           <section className="seccion-misiones" id="misiones"><div className="titulo-seccion"><div><p className="kicker">01 / El objetivo</p><h2>La ciudad no espera.</h2></div><p>Conoce el objetivo y sus condiciones.<br />Abre una misión antes de reunir a tu equipo.</p></div>
-            <div className="rejilla-misiones">{misiones.map((mision, indice) => <article className="tarjeta-mision" key={mision.id}><div className="imagen-mision" style={{ backgroundImage: "url(/misiones.jpg)", backgroundSize: "300% 200%", backgroundPosition: ((mision.imagen % 3) * 50) + "% " + (Math.floor(mision.imagen / 3) * 100) + "%" }}><span className="riesgo">Riesgo {mision.riesgo.toLowerCase()}</span>{indice === 0 ? <span className="estado-plan">En planificación</span> : null}</div><div className="contenido-mision"><small>Operación {String(mision.id).padStart(2, "0")}</small><h3>{mision.nombre}</h3><p>{mision.objetivo}</p><div className="cifras-mision"><div><strong>2–4</strong><span>héroes</span></div><div><strong>{mision.presupuesto}</strong><span>créditos máx.</span></div><div><strong>{mision.potencia}</strong><span>potencia mín.</span></div></div><div className="roles-mision"><span>Necesita</span>{mision.roles.map(rol => <b key={rol}>{rol}</b>)}</div><button type="button" className="ver-briefing" onClick={() => abrirMision(mision)}>Ver briefing y requisitos <span>↗</span></button></div></article>)}</div>
+            <div className="rejilla-misiones">{misiones.map((mision, indice) => <article className="tarjeta-mision" key={mision.id} role="button" tabIndex={0} aria-label={"Abrir briefing de " + mision.nombre} onClick={() => abrirMision(mision)} onKeyDown={evento => { if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); abrirMision(mision); } }}><div className="imagen-mision" style={{ backgroundImage: "url(/misiones.jpg)", backgroundSize: "300% 200%", backgroundPosition: ((mision.imagen % 3) * 50) + "% " + (Math.floor(mision.imagen / 3) * 100) + "%" }}><span className="riesgo">Riesgo {mision.riesgo.toLowerCase()}</span>{indice === 0 ? <span className="estado-plan">En planificación</span> : null}</div><div className="contenido-mision"><small>Operación {String(mision.id).padStart(2, "0")}</small><h3>{mision.nombre}</h3><p>{mision.objetivo}</p><div className="cifras-mision"><div><strong>2–4</strong><span>héroes</span></div><div><strong>{mision.presupuesto}</strong><span>créditos máx.</span></div><div><strong>{mision.potencia}</strong><span>potencia mín.</span></div></div><div className="roles-mision"><span>Necesita</span>{mision.roles.map(rol => <b key={rol}>{rol}</b>)}</div><button type="button" className="ver-briefing" onClick={() => abrirMision(mision)}>Ver briefing y requisitos <span>↗</span></button></div></article>)}</div>
           </section>
           <footer className="pie-nexo" id="reto"><strong>NEXO</strong><span>Referencia visual del Reto 04 · Personajes originales</span><button type="button" onClick={() => setVista("arsenal")}>Explorar API ↗</button></footer>
         </main>
       ) : <Catalogo mision={misionActiva} onVolver={() => setVista("campana")} />}
+      {misionDetalle ? (
+        <div className="modal-mision-fondo" role="presentation" onMouseDown={evento => { if (evento.target === evento.currentTarget) setMisionDetalle(null); }}>
+          <section className="modal-mision" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-mision">
+            <div className="modal-mision-portada" style={{ backgroundImage: "linear-gradient(180deg, #07151222 10%, #071512e8 100%), url(/misiones.jpg)", backgroundSize: "cover, 300% 200%", backgroundPosition: "center, " + ((misionDetalle.imagen % 3) * 50) + "% " + (Math.floor(misionDetalle.imagen / 3) * 100) + "%" }}>
+              <span className="modal-expediente">Expediente de misión / {String(misionDetalle.id).padStart(2, "0")}</span>
+              <button type="button" className="modal-cerrar" onClick={() => setMisionDetalle(null)} aria-label="Cerrar detalle de misión">Cerrar ×</button>
+              <div className="modal-titulo"><h2 id="titulo-modal-mision">{misionDetalle.nombre}</h2><p>Riesgo {misionDetalle.riesgo.toLowerCase()} · Ciudad Nexo</p></div>
+            </div>
+            <div className="modal-mision-contenido">
+              <div className="modal-objetivo"><span>Tu objetivo</span><div><h3>{misionDetalle.objetivo}</h3><p>Tu tarea es preparar un equipo que pueda atender esta operación. La misión queda lista cuando cumplas las cuatro condiciones.</p></div></div>
+              <div className="modal-condiciones">
+                <p className="kicker">Briefing operativo</p><h3>Condiciones para completar la misión</h3>
+                <div className="modal-metricas">
+                  <div><span>Integrantes</span><strong>2–4 <small>héroes</small></strong><p>Sin repetir personajes</p></div>
+                  <div><span>Presupuesto máximo</span><strong>{misionDetalle.presupuesto} <small>créditos</small></strong><p>Suma del coste del equipo</p></div>
+                  <div><span>Potencia mínima</span><strong>{misionDetalle.potencia} <small>puntos</small></strong><p>Potencia combinada</p></div>
+                </div>
+                <div className="modal-roles"><div><strong>Roles obligatorios</strong><p>Incluye al menos un héroe de cada rol.</p></div><div>{misionDetalle.roles.map(rol => <b key={rol}>{rol}</b>)}</div></div>
+                <details className="modal-ayuda"><summary>¿Cómo se calcula la potencia?</summary><p>La potencia del equipo se calcula sumando la puntuación de cada héroe reclutado.</p></details>
+                <div className="modal-pasos"><span>① Elige de 2 a 4 héroes</span><span>② Ajusta coste y roles</span><span>③ Valida tu formación</span></div>
+              </div>
+            </div>
+            <div className="modal-pie"><span>Puedes cambiar los integrantes mientras preparas la misión.</span><button type="button" onClick={irAlArsenal}>Formar equipo para esta misión <b>›</b></button></div>
+          </section>
+        </div>
+      ) : null}
       {etiquetaVisible !== null ? <span className="etiqueta-tecnica" aria-label="Estado del módulo">{etiquetaVisible.nombre} · {etiquetaVisible.presupuesto} créditos</span> : null}
     </div>
   );
