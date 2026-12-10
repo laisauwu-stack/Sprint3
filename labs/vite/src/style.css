@@ -118,3 +118,32 @@
 
 .puesto-escuadron .arte-cuerpo-puesto{display:block;background-repeat:no-repeat}
 
+
+
+/* Acceso y registro de agentes */
+.acciones-navegacion{display:flex;align-items:center;gap:18px}
+.boton-acceso{display:flex;align-items:center;gap:15px;border:1px solid #d8f3a4;border-radius:4px;background:#c9ee85;color:#17251c;padding:10px 14px;font-size:10px;font-weight:700;white-space:nowrap;transition:filter .2s,transform .2s}
+.boton-acceso:hover,.boton-enviar-acceso:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.boton-acceso span{font-size:14px}
+.acceso-autenticado{display:flex;align-items:center;gap:12px;color:#c9ee85;font-size:8px;letter-spacing:.1em;white-space:nowrap}
+.acceso-autenticado button{border:1px solid #59705d;border-radius:4px;background:transparent;color:#d5e3d5;padding:8px 10px;font-size:9px}
+.modal-acceso-fondo{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:#020907dc;backdrop-filter:blur(9px);animation:aparecer-modal .2s ease-out}
+.modal-acceso{width:min(100%,460px);padding:clamp(23px,5vw,38px);border:1px solid #536d5d;border-radius:10px;background:#122923;color:#edf2e9;box-shadow:0 28px 100px #000b}
+.modal-acceso-cabecera{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px;color:#c9ee85;font-size:9px;letter-spacing:.18em}
+.modal-acceso-cabecera button{width:30px;height:30px;border:1px solid #526a5a;border-radius:50%;background:transparent;color:#e7eee4;font-size:20px}
+.modal-acceso .kicker{margin-bottom:10px}
+.modal-acceso h2{margin:0;font:500 clamp(28px,5vw,39px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.05em}
+.texto-acceso{margin:12px 0 24px;color:#aabbb0;font-size:11px;line-height:1.6}
+.pestanas-acceso{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #354c40}
+.pestanas-acceso button{padding:12px 8px;border:0;border-bottom:2px solid transparent;background:transparent;color:#91a499;font-size:10px}
+.pestanas-acceso button.pestana-activa{border-bottom-color:#c9ee85;color:#dff2c1}
+.formulario-acceso{display:grid;gap:16px;margin-top:22px}
+.formulario-acceso label{display:grid;gap:8px;color:#c3d1c6;font-size:10px}
+.formulario-acceso input{width:100%;height:43px;border:1px solid #40594a;border-radius:4px;background:#0d201b;color:#f0f5ed;padding:0 12px;font:inherit;font-size:12px}
+.formulario-acceso input:focus{outline:2px solid #c9ee85;outline-offset:2px}
+.error-acceso{margin:0;padding:10px;border:1px solid #87564e;border-radius:4px;background:#3a2522;color:#ffd2c8;font-size:10px;line-height:1.5}
+.boton-enviar-acceso{display:flex;align-items:center;justify-content:center;min-height:45px;margin-top:4px;border:1px solid #d8f3a4;border-radius:4px;background:#c9ee85;color:#17251c;font-size:11px;font-weight:700;transition:filter .2s,transform .2s}
+.nota-acceso{margin:22px 0 0;color:#82978a;font-size:8px;letter-spacing:.08em;text-align:center}
+@media(max-width:720px){.acciones-navegacion{gap:0}.acciones-navegacion .estado-central{display:none}.navegacion{gap:10px}.boton-acceso{padding:9px 10px;font-size:9px}.acceso-autenticado{gap:6px;font-size:7px}.acceso-autenticado button{padding:7px 8px;font-size:8px}}
+@media(max-width:430px){.navegacion{padding:0 12px}.marca-nexo{font-size:19px}.marca-nexo span{font-size:6px}.navegacion nav{gap:7px}.navegacion nav button,.navegacion nav a{font-size:8px}.boton-acceso{gap:7px;padding:8px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.modal-acceso-fondo{animation:none}.boton-acceso,.boton-enviar-acceso{transition:none}}
