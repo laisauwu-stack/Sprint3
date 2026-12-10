@@ -65,74 +65,23 @@
   max-width: 70ch;
 }
 .pie-app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-4, 1rem);
   padding: var(--espacio-6, 2rem) var(--margen-pagina, 5%);
   font-size: var(--texto-sm, 0.8125rem);
+}
+.pie-app-imagen {
+  width: 180px;
+  height: 72px;
+  object-fit: contain;
 }
 @media (max-width: 900px) {
   .dos-columnas {
     grid-template-columns: 1fr;
   }
-}
-
-/* Cierre de campaña */
-.pie-campana {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
-  align-items: center;
-  gap: clamp(2rem, 5vw, 5rem);
-  max-width: 1440px;
-  margin: 3rem auto 0;
-  padding: clamp(2rem, 5vw, 4.5rem) 5%;
-  overflow: hidden;
-  background: var(--color-fondo-profundo);
-  border-top: 1px solid var(--color-borde);
-}
-.pie-campana-imagen {
-  position: relative;
-  min-height: clamp(240px, 32vw, 440px);
-  overflow: hidden;
-  border-radius: var(--radio-lg);
-  background: var(--color-superficie);
-}
-.pie-campana-imagen img {
-  object-fit: cover;
-  object-position: center 28%;
-}
-.pie-campana-contenido {
-  position: relative;
-  z-index: 1;
-  max-width: 560px;
-}
-.pie-campana-contenido h2 {
-  max-width: 10ch;
-  margin: .8rem 0 1rem;
-  font-size: clamp(2.7rem, 5.5vw, 5.4rem);
-  letter-spacing: -.065em;
-  line-height: .98;
-}
-.pie-campana-contenido h2 em {
-  color: var(--color-acento);
-  font-style: normal;
-}
-.pie-campana-contenido > p:not(.kicker) {
-  max-width: 42ch;
-  margin: 0 0 1.6rem;
-  color: var(--color-texto-secundario);
-}
-.pie-campana-contenido a {
-  display: inline-flex;
-  text-decoration: none;
-}
-.pie-campana-marca {
-  position: absolute;
-  right: 5%;
-  bottom: 1rem;
-  color: var(--color-texto-tenue);
-  font-family: var(--fuente-titulo);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: .16em;
 }
 
 /* Acceso y registro */
