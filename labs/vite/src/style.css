@@ -56,7 +56,7 @@
 /* Cuartel de operaciones: formación visual sobre la ciudad */
 .cuartel-operaciones{margin:0 0 34px}
 .cuartel-intro{font-size:clamp(11px,1.1vw,14px);color:#d1ded4;padding:0 0 15px}
-.escenario-cuartel{position:relative;isolation:isolate;min-height:clamp(360px,39vw,555px);overflow:hidden;border-top:1px solid #6b6745;border-bottom:1px solid #6b6745;background-image:linear-gradient(180deg,#061310a8 0%,#06131038 38%,#06131088 78%,#061310 100%),url("/portada.jpg");background-size:cover;background-position:center 47%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,2vw,34px)}
+.escenario-cuartel{position:relative;isolation:isolate;min-height:clamp(360px,39vw,555px);overflow:hidden;border-top:1px solid #6b6745;border-bottom:1px solid #6b6745;background-image:linear-gradient(180deg,#061310a8 0%,#06131038 38%,#06131088 78%,#061310 100%),url("/ciudad-misiones.png");background-size:cover;background-position:center 47%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,2vw,34px)}
 .escenario-cuartel:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#07171344,transparent 50%,#07171344)}
 .cuartel-cabecera{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#e5d5a6;font-size:clamp(7px,.72vw,10px);letter-spacing:.17em;text-transform:uppercase}
 .cuartel-cabecera strong{font-weight:500}
