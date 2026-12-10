@@ -243,7 +243,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
                     <div className="modal-heroe-stat" key={stat.nombre}><div><span>{stat.nombre}</span><strong>{stat.valor}<small> /100</small></strong></div><i><b style={{ width: Math.max(0, Math.min(100, stat.valor)) + "%" }} /></i></div>
                   ))}
                 </div>
-                <button type="button" className="modal-heroe-accion" onClick={() => { if (heroeEnEquipo) retirarAgente(heroeDetalle.id); else intentarReclutar(heroeDetalle); if (heroeEnEquipo || (equipo.length < 4 && coste + heroeDetalle.coste <= mision.presupuesto)) setHeroeDetalle(null); }}>{heroeEnEquipo ? "Retirar" : "Reclutar agente"}</button>
+                <button type="button" className="modal-heroe-accion" onClick={() => { if (heroeEnEquipo) retirarAgente(heroeDetalle.id); else intentarReclutar(heroeDetalle); setHeroeDetalle(null); }}>{heroeEnEquipo ? "Retirar" : "Reclutar agente"}</button>
               </div>
             </div>
           </section>
