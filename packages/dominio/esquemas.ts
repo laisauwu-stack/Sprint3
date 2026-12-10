@@ -3,12 +3,13 @@ import type { Heroe } from "./tipos";
 
 const ArteSchema = z.object({
   retrato: z.string().url(),
+  cuerpoCompleto: z.string().url().optional(),
   columna: z.number().int().nonnegative(),
   fila: z.number().int().nonnegative(),
   columnas: z.number().int().positive(),
   filas: z.number().int().positive()
 }).refine(arte => arte.columna < arte.columnas && arte.fila < arte.filas, {
-  message: "La posición del retrato está fuera de la cuadrícula"
+  message: "La posición del arte está fuera de la cuadrícula"
 });
 
 export const HeroeSchema = z.object({

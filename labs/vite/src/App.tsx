@@ -28,7 +28,7 @@ const misiones: Mision[] = [
   { id: 6, nombre: "Protocolo amanecer", objetivo: "Localiza la fuente de la señal y recupera el enlace.", riesgo: "Crítico", presupuesto: 125, potencia: 255, roles: ["Soporte", "Vanguardia"], imagen: 5 },
 ];
 
-const API_URL = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
+const API_URL = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
 const CATALOGO_URL = API_URL.replace(/\/$/, "") + "/catalogo";
 const roles = ["Todos", "Vanguardia", "Control", "Soporte"];
 
@@ -139,7 +139,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
                 <div className={"plaza-cuartel " + (heroe ? "plaza-ocupada" : "")} key={indice}>
                   {heroe ? (
                     <div className="unidad-cuartel">
-                      {heroe.arte?.retrato ? <button type="button" className="abrir-ficha-heroe" onClick={() => setHeroeDetalle(heroe)} aria-label={"Abrir expediente de " + heroe.nombre}><span className="retrato-ficha-cuartel" role="img" aria-label={"Retrato de " + heroe.nombre} style={{ backgroundImage: "url(" + heroe.arte.retrato + ")", backgroundSize: heroe.arte.columnas * 100 + "% " + heroe.arte.filas * 100 + "%", backgroundPosition: heroe.arte.columna / (heroe.arte.columnas - 1) * 100 + "% " + heroe.arte.fila / (heroe.arte.filas - 1) * 100 + "%" }} /></button> : <button type="button" className="abrir-ficha-heroe" onClick={() => setHeroeDetalle(heroe)} aria-label={"Abrir expediente de " + heroe.nombre}><span className="unidad-inicial">{heroe.nombre.slice(0, 1)}</span></button>}
+                      {(heroe.arte?.cuerpoCompleto || heroe.arte?.retrato) ? <button type="button" className="abrir-ficha-heroe" onClick={() => setHeroeDetalle(heroe)} aria-label={"Abrir expediente de " + heroe.nombre}><span className="retrato-ficha-cuartel" role="img" aria-label={"Cuerpo completo de " + heroe.nombre} style={{ backgroundImage: "url(" + (heroe.arte.cuerpoCompleto || heroe.arte.retrato) + ")", backgroundSize: heroe.arte.columnas * 100 + "% " + heroe.arte.filas * 100 + "%", backgroundPosition: heroe.arte.columna / (heroe.arte.columnas - 1) * 100 + "% " + heroe.arte.fila / (heroe.arte.filas - 1) * 100 + "%" }} /></button> : <button type="button" className="abrir-ficha-heroe" onClick={() => setHeroeDetalle(heroe)} aria-label={"Abrir expediente de " + heroe.nombre}><span className="unidad-inicial">{heroe.nombre.slice(0, 1)}</span></button>}
                       <strong>{heroe.nombre}</strong>
                       <small>{heroe.rol}</small>
                       <button type="button" aria-label={"Retirar a " + heroe.nombre + " de la plaza " + (indice + 1)} onClick={() => retirarAgente(heroe.id)}>Retirar ×</button>
@@ -193,7 +193,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
                   return heroe ? (
                     <div className="puesto-escuadron ocupado" key={indice}>
                       <span className="numero-puesto">{String(indice + 1).padStart(2, "0")}</span>
-                      {heroe.arte?.retrato ? <img src={heroe.arte.retrato} alt="" /> : <span className="avatar-puesto">{heroe.nombre.slice(0, 1)}</span>}
+                      {(heroe.arte?.cuerpoCompleto || heroe.arte?.retrato) ? <span className="arte-cuerpo-puesto" aria-hidden="true" style={{ backgroundImage: "url(" + (heroe.arte.cuerpoCompleto || heroe.arte.retrato) + ")", backgroundSize: heroe.arte.columnas * 100 + "% " + heroe.arte.filas * 100 + "%", backgroundPosition: heroe.arte.columna / (heroe.arte.columnas - 1) * 100 + "% " + heroe.arte.fila / (heroe.arte.filas - 1) * 100 + "%" }} /> : <span className="avatar-puesto">{heroe.nombre.slice(0, 1)}</span>}
                       <div><strong>{heroe.nombre}</strong><small>{heroe.rol} · {heroe.coste} cr.</small></div>
                       <button type="button" aria-label={"Retirar a " + heroe.nombre} onClick={() => retirarAgente(heroe.id)}>×</button>
                     </div>
@@ -231,7 +231,7 @@ function Catalogo({ mision, onVolver }: CatalogoProps) {
             <div className="modal-heroe-cabecera"><span>EXPEDIENTE / {heroeDetalle.rol}</span><button type="button" onClick={() => setHeroeDetalle(null)} aria-label="Cerrar expediente">Cerrar ×</button></div>
             <div className="modal-heroe-cuerpo">
               <div className="modal-heroe-arte">
-                {heroeDetalle.arte ? <div className="modal-heroe-retrato" role="img" aria-label={"Retrato de " + heroeDetalle.nombre} style={{ backgroundImage: "url(" + heroeDetalle.arte.retrato + ")", backgroundSize: heroeDetalle.arte.columnas * 100 + "% " + heroeDetalle.arte.filas * 100 + "%", backgroundPosition: heroeDetalle.arte.columna / (heroeDetalle.arte.columnas - 1) * 100 + "% " + heroeDetalle.arte.fila / (heroeDetalle.arte.filas - 1) * 100 + "%" }} /> : <div className="modal-heroe-sin-arte">{heroeDetalle.nombre.slice(0, 1)}</div>}
+                {heroeDetalle.arte ? <div className="modal-heroe-retrato" role="img" aria-label={"Cuerpo completo de " + heroeDetalle.nombre} style={{ backgroundImage: "url(" + (heroeDetalle.arte.cuerpoCompleto || heroeDetalle.arte.retrato) + ")", backgroundSize: heroeDetalle.arte.columnas * 100 + "% " + heroeDetalle.arte.filas * 100 + "%", backgroundPosition: heroeDetalle.arte.columna / (heroeDetalle.arte.columnas - 1) * 100 + "% " + heroeDetalle.arte.fila / (heroeDetalle.arte.filas - 1) * 100 + "%" }} /> : <div className="modal-heroe-sin-arte">{heroeDetalle.nombre.slice(0, 1)}</div>}
                 <span>NEXO / {String(heroeDetalle.id).padStart(2, "0")}</span>
               </div>
               <div className="modal-heroe-info">

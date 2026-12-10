@@ -30,7 +30,7 @@
 .puesto-escuadron.vacante{border-style:dashed;background:#10231f;color:#a5b5a9;cursor:pointer}
 .puesto-escuadron.vacante:hover{border-color:var(--lima);background:#1a332a}
 .numero-puesto{font-size:8px;color:#82988a;letter-spacing:.08em}
-.puesto-escuadron img,.avatar-puesto{width:36px;height:42px;flex:0 0 36px;object-fit:cover;object-position:top center;border-radius:3px;background:#30463b}
+.puesto-escuadron img,.puesto-escuadron .arte-cuerpo-puesto,.avatar-puesto{width:36px;height:42px;flex:0 0 36px;object-fit:cover;object-position:top center;border-radius:3px;background-color:#30463b;background-repeat:no-repeat}
 .avatar-puesto{display:grid;place-items:center;font:600 17px "Space Grotesk",sans-serif;color:var(--lima)}
 .puesto-escuadron>div,.puesto-escuadron.vacante>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .puesto-escuadron strong{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,14 +70,14 @@
 .plataforma-plaza{position:absolute;bottom:0;left:0;right:0;height:clamp(32px,3.8vw,54px);border:1px solid #c5a96b99;border-radius:50%;background:linear-gradient(180deg,#a9a27b42,#182a2866);box-shadow:inset 0 0 20px #d2bd7833,0 0 20px #0008;transform:perspective(100px) rotateX(3deg)}
 .plaza-ocupada .plataforma-plaza{border-color:#d4e6a5aa;background:linear-gradient(180deg,#b6d58c44,#182a2866)}
 .unidad-cuartel{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
-.unidad-cuartel img,.unidad-inicial{width:clamp(66px,7vw,100px);height:clamp(88px,9vw,126px);object-fit:cover;object-position:top center;border-radius:8px 8px 3px 3px;border:1px solid #d2dba6;box-shadow:0 8px 24px #000a}
+.unidad-cuartel img,.unidad-cuartel .retrato-ficha-cuartel,.unidad-inicial{width:clamp(66px,7vw,100px);height:clamp(88px,9vw,126px);object-fit:cover;object-position:top center;border-radius:8px 8px 3px 3px;border:1px solid #d2dba6;box-shadow:0 8px 24px #000a;background-repeat:no-repeat}
 .unidad-inicial{display:grid;place-items:center;background:#233c31;color:var(--lima);font:600 32px "Space Grotesk",sans-serif}
 .unidad-cuartel strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,.8vw,11px);color:#f1ead5}
 .unidad-cuartel small{font-size:clamp(7px,.68vw,9px);color:#d4d8c0}
 .unidad-cuartel button{border:1px solid #c5b57b66;background:#101f1cbb;color:#e8d8a9;border-radius:3px;padding:4px 8px;font-size:8px;cursor:pointer}
 .mensaje-cuartel{position:relative;z-index:2;margin:clamp(20px,3vw,42px) 0 0;text-align:center;color:#d5e1d7;font-size:clamp(9px,.82vw,12px)}
-@media(max-width:720px){.escenario-cuartel{min-height:390px;padding:15px 10px 20px;background-position:center}.plazas-cuartel{gap:5px}.plaza-cuartel{min-height:190px;padding-bottom:36px}.circulo-reclutar{width:45px;height:45px}.reclutar-cuartel{gap:8px}.reclutar-cuartel strong{font-size:8px}.etiqueta-plaza{font-size:7px;bottom:22px}.plataforma-plaza{height:30px}.unidad-cuartel img,.unidad-inicial{width:48px;height:70px}.unidad-cuartel strong{max-width:75px;font-size:7px}.unidad-cuartel small{font-size:7px}.unidad-cuartel button{font-size:7px;padding:3px 5px}.cuartel-cabecera{font-size:7px;letter-spacing:.1em}.mensaje-cuartel{font-size:9px;line-height:1.5}}
-@media(max-width:390px){.escenario-cuartel{min-height:355px}.plaza-cuartel{min-height:170px}.unidad-cuartel img,.unidad-inicial{width:40px;height:58px}.reclutar-cuartel strong{font-size:7px}}
+@media(max-width:720px){.escenario-cuartel{min-height:390px;padding:15px 10px 20px;background-position:center}.plazas-cuartel{gap:5px}.plaza-cuartel{min-height:190px;padding-bottom:36px}.circulo-reclutar{width:45px;height:45px}.reclutar-cuartel{gap:8px}.reclutar-cuartel strong{font-size:8px}.etiqueta-plaza{font-size:7px;bottom:22px}.plataforma-plaza{height:30px}.unidad-cuartel img,.unidad-cuartel .retrato-ficha-cuartel,.unidad-inicial{width:48px;height:70px}.unidad-cuartel strong{max-width:75px;font-size:7px}.unidad-cuartel small{font-size:7px}.unidad-cuartel button{font-size:7px;padding:3px 5px}.cuartel-cabecera{font-size:7px;letter-spacing:.1em}.mensaje-cuartel{font-size:9px;line-height:1.5}}
+@media(max-width:390px){.escenario-cuartel{min-height:355px}.plaza-cuartel{min-height:170px}.unidad-cuartel img,.unidad-cuartel .retrato-ficha-cuartel,.unidad-inicial{width:40px;height:58px}.reclutar-cuartel strong{font-size:7px}}
 
 /* Expediente individual del héroe */
 .tarjeta-arsenal{position:relative}
@@ -115,3 +115,5 @@
 .abrir-ficha-heroe:hover .retrato-ficha-cuartel{transform:translateY(-3px);filter:brightness(1.12)}
 @media(max-width:720px){.retrato-ficha-cuartel{width:48px;height:70px}}
 @media(prefers-reduced-motion:reduce){.retrato-ficha-cuartel{transition:none}}
+
+.puesto-escuadron .arte-cuerpo-puesto{display:block;background-repeat:no-repeat}
